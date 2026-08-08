@@ -1,0 +1,232 @@
+# Paper 3 — Experimental Results Log
+
+## Seed run — 2026-07-09 (in-distribution native coverage)
+**Script:** `seed_coverage.py` · **Model:** Chronos-Bolt-small (48M, frozen, zero-shot,
+MPS) · **Data:** GIFT/GluonTS `m4_hourly`, 200 series, H=48 (9,600 forecast points).
+
+| nominal | empirical coverage | gap | MPIW |
+|---|---|---|---|
+| 80% | 82.1% | +2.1 | 1629.8 |
+| 60% | 63.2% | +3.2 | 981.7 |
+| 40% | 42.2% | +2.2 | 587.7 |
+
+**Read:** Chronos-Bolt's native quantile intervals are **well-calibrated (slightly
+conservative) IN-DISTRIBUTION** on m4_hourly. This is the *expected baseline* and
+matches Adler et al. "Beyond Accuracy" (2510.16060): TSFMs are decently calibrated
+in-distribution. The paper's story is therefore NOT "native intervals are broken
+everywhere" — it's "they're fine in-distribution but collapse under shift + leakage."
+The seed establishes the calibrated baseline the shift experiments must break.
+
+**Methodological catch (fixed):** Chronos-Bolt is trained only on quantiles {0.1..0.9};
+requesting 0.05/0.95 is silently clamped to 0.1/0.9 (first run showed identical 90%/80%
+rows = artifact). Chronos-Bolt's widest honest interval is **80%**. True 90% coverage
+claims require Chronos-2 / sampling-Chronos / Sundial / Lag-Llama / Moirai-2.
+
+## Shift-axis run — 2026-07-09 (HEADLINE result)
+**Script:** `shift_coverage.py` · Chronos-Bolt-small frozen zero-shot · 1,200 series
+across 4 GluonTS datasets (m4_hourly, m4_daily, tourism_monthly, m4_weekly) · native
+80% interval. Two real-data cuts, no synthetic perturbation. Figure:
+`output/fig_shift_collapse.png`.
+
+**(B) Regime-shift cut** — bin series by scale-free shift `|Δmean|/σ(context)`:
+| shift bin | coverage | norm MPIW |
+|---|---|---|
+| 1 (low) | 86.2% | 0.59 |
+| 2 | 84.9% | 0.60 |
+| 3 | 84.5% | 1.28 |
+| 4 | 83.2% | 1.08 |
+| 5 (high) | **71.5%** | 1.45 |
+
+**Monotone 14.8-pt coverage collapse (86.2%→71.5%) as real regime shift grows.**
+Mechanism: the native interval DOES widen under shift (MPIW 0.59→1.45) but
+**sub-linearly** — it under-compensates, so coverage still falls ~15 pts. Sharper,
+more honest story than "it breaks."
+
+**(A) Lead-time cut** — coverage at relative horizon 0.2..1.0 is ~flat (79–85%, no
+trend). **Negative result that matters:** horizon alone does NOT drive miscoverage;
+regime shift does. This isolates the cause and motivates a *shift-adaptive* conformal
+fix (not merely a wider static interval).
+
+**Methodology fixes vs v1:** robust scale (guards near-constant contexts that made the
+shift score explode to 1e9), degenerate series dropped, MPIW normalized per-dataset
+before pooling (raw widths not comparable across dataset scales).
+
+**Caveat:** measured on the 80% native interval (Chronos-Bolt's honest max). Confirm the
+collapse holds at true 90% with Chronos-2 / sampling models, and that the shift score
+isn't merely proxying "harder series" (control: does a conformal interval calibrated
+per-shift-bin restore coverage? that's the fix experiment).
+
+## Conformal-fix run — 2026-07-09 (PIVOTAL — reframes the paper)
+**Script:** `conformal_fix.py` · Chronos-Bolt-small frozen · 4 datasets, 50/50
+cal/test split per dataset, CQR nonconformity (Romano et al. 2019), target 80%.
+Figure: `output/fig_conformal_fix.png`. Coverage by realized-shift quintile:
+
+| shift bin | native | global-CQR | normalized-CQR | adaptive-CQR (observable) | mondrian-CQR (oracle) |
+|---|---|---|---|---|---|
+| 1 (low) | 88.0 | 84.7 | 85.9 | 83.6 | 84.8 |
+| 5 (high) | **71.4** | **71.6** | **70.3** | **72.4** | **79.9** |
+| overall | 82.0 | 80.4 | 80.5 | 80.1 | 79.6 |
+| width × | 1.00 | 0.99 | 0.95 | 0.99 | 0.98 |
+
+**Finding (honest, and stronger than "conformal fixes it"):**
+1. The collapse is **fixable calibration, not irreducible difficulty** — the oracle
+   Mondrian conformal (given the realized shift label) restores the high-shift bin
+   71%→80%. Proof of fixability.
+2. **No DEPLOYABLE post-hoc conformal repairs conditional coverage under shift:**
+   global split-CQR, locally-normalized CQR, and even adaptive-CQR grouped by the
+   model's OWN predicted shift all leave the high-shift bin at ~71–72% — they only
+   rebalance the *marginal* rate. They just slide the whole curve down toward 80%.
+3. **Why:** the model cannot see the shift coming. If its forecast anticipated the
+   regime change its median would move — so the failing series are precisely the ones
+   its outputs (median, width, predicted-shift) do NOT flag. Conditional recovery
+   needs an EXTERNAL signal correlated with the realized shift, unavailable from the
+   frozen model's one-shot output alone.
+
+**Reframed thesis:** frozen-TSFM interval collapse under unanticipated regime shift is
+real and fixable-in-principle, but **static post-hoc conformal is not the fix** — the
+deployable remedy must be *sequential/online* (ACI / Conformal-PID), which reacts to
+observed miscoverage over a data stream rather than trusting the model's own outputs.
+This turns the paper from "add conformal" into a sharper diagnosis + negative-result +
+online-remedy arc.
+
+**Decisive next experiment:** online conformal on LONG series with genuine regime
+changes — rolling one-step forecasts, ACI updates α from realized coverage, show it
+recovers coverage under drift where native + static conformal fail. (Cross-sectional
+one-shot setup here deliberately excludes online adaptation; the sequential setup is
+where the positive deployable fix lives — matches ACI/PID lit: 2106.00170, 2307.16895.)
+
+## Online-ACI run — 2026-07-09 (Act 3: the deployable fix WORKS)
+**Script:** `online_conformal.py` · Chronos-Bolt-small frozen, rolling 1-step-ahead over
+100 non-stationary series (40 exchange_rate financial-drift + 60 m4_hourly), warmup=100
+eval=150 window=100 γ=0.03, target 80%. Figures: `output/fig_online_aci.png` (pooled
+rolling coverage), `output/fig_online_single.png` (single drifting exchange series).
+Metric: local-dev = mean |rolling(30) coverage − 80%| per series (conditional validity).
+
+| method | marginal cov | local-dev ↓ | width |
+|---|---|---|---|
+| native | 88.6% | 11.1 | 1.00× |
+| static-split | 81.5% | 9.6 | 0.60× |
+| windowed-CQR | 80.8% | 8.0 | 0.59× |
+| **ACI (online)** | **80.1%** | **6.4** | 0.61× |
+
+**Finding:** online conformal (ACI, Gibbs–Candès 2021) is the deployable fix static
+conformal is not. Monotone ablation — static fixes only the marginal rate (local-dev
+9.6), trailing-window adapts to scale (8.0), full online α-adaptation gives best
+conditional validity (6.4) — at correct marginal coverage (80.1%) and **40% narrower**
+intervals than the over-conservative native output.
+
+**Honest nuances (write these in):**
+- At 1-step, native OVER-covers (88.6%, 40% too wide) — opposite of the multi-step
+  UNDER-coverage in Act 1. So native intervals are miscalibrated in BOTH directions
+  depending on horizon/regime; ACI corrects both (right coverage, adaptive width).
+- ACI's advantage here is real but modest (local-dev 6.4 vs 9.6) because 1-step on
+  these series is a mild stress. STRENGTHENING TODO: rerun online at multi-step horizon
+  so native under-covers under drift and ACI visibly rescues it — closes the loop with
+  Act 1 directly (removes the 1-step-vs-multi-step horizon mismatch a reviewer would flag).
+
+## Online-ACI MULTI-STEP run — 2026-07-09 (closes the loop with Act 1)
+**Script:** `online_multistep.py` · frozen Chronos-Bolt, rolling H=12 blocks over 100
+drifting series, γ=0.05, target 80%. Figure: `output/fig_online_multistep.png`.
+Coverage stratified by per-origin realized drift (mirrors Act-1's x-axis):
+
+| method | marginal | low | mid | high | extreme drift | width |
+|---|---|---|---|---|---|---|
+| native | 80.1% | 83.0 | 80.9 | 79.6 | **47.8%** | 1.00× |
+| static-split | 77.5% | 78.6 | 78.6 | 80.8 | 51.4% | 0.71× |
+| **ACI** | 80.1% | 81.1 | 81.3 | 79.8 | **64.5%** | 1.00× |
+
+**Finding (honest, credible):** at the SAME multi-step horizon where Act-1 found the
+collapse, native crashes to **47.8%** coverage in extreme-drift blocks. **Online ACI
+recovers it to 64.5% (+17 pts)** while holding ~80% elsewhere and correct marginal —
+but does NOT fully restore 80% under extreme abrupt drift. Honest limitation: ACI adapts
+with a ~1/γ-origin lag and cannot pre-empt a shift inside a single forecast block. This
+motivates richer online methods (Conformal-PID scorecaster 2307.16895; CPTC 2509.02844)
+as future work — a genuine open-problem ending, not an overclaim. Removes the
+1-step-vs-multi-step horizon mismatch: the online fix now rescues the exact failure
+diagnosed in Act 1.
+
+## Model-breadth run — 2026-07-09 (collapse is TSFM-wide, at TRUE 90%)
+**Script:** `multimodel_diagnosis.py` · 3 datasets (m4_hourly, tourism_monthly,
+m4_weekly), 100 series each, TRUE 90% interval. Figure: `output/fig_multimodel.png`.
+Coverage by shift quintile (nominal 90%):
+
+| model (frozen, zero-shot) | overall | low shift | high shift | collapse |
+|---|---|---|---|---|
+| Chronos-T5-small (sampling, 50 draws) | 69.3% | 82% | **50%** | 32 pts |
+| seasonal-naive (classical baseline) | 75.1% | 82% | 57% | 24 pts |
+
+**Findings:**
+1. **The collapse is not a Chronos-Bolt quirk** — a *different architecture* (Chronos-T5,
+   sampling-based) collapses too, and harder at true 90% (82%→50%).
+2. **At true 90%, sampling-Chronos is badly overconfident even overall** (69% vs 90%),
+   worse than Chronos-Bolt's mild in-distribution conservatism at 80% — i.e. the
+   miscalibration is level- and model-dependent.
+3. **The frozen TSFM is LESS trustworthy than a seasonal-naive baseline** at every shift
+   level (50% vs 57% at high shift). Directly answers "is the TSFM interval even better
+   than naive?" → for coverage under shift, **no**. (Robust to sample count: 20 draws
+   gave 67% overall, 50 draws 69% — more draws widen extreme quantiles, so this is not a
+   sampling-resolution artifact.)
+
+**Toolchain note:** Chronos-2 and Moirai-2 (different-vendor breadth) require Python
+≥3.10; this env is 3.9, so both installs no-op'd. Adding them is a clean follow-up on a
+3.10+ env — would strengthen "TSFM-wide" from 2 architectures to 4 and add a true
+quantile-head 90% model.
+
+## Full 3-act arc now complete (all laptop / public / $0 API)
+1. **Diagnosis** (`shift_coverage.py`) — native 80% interval collapses 86%→72% under
+   real regime shift; horizon-flat → regime shift, not lead time, is the cause.
+2. **Negative result + control** (`conformal_fix.py`) — no *static* post-hoc conformal
+   (global / normalized / self-adaptive) repairs conditional coverage; oracle proves
+   it's fixable calibration, not difficulty.
+3. **Deployable remedy** (`online_conformal.py`) — *online* ACI restores best marginal
+   + conditional coverage at 40% narrower width than native.
+
+## Leakage-axis run — 2026-07-09 (honest: leakage does NOT inflate coverage)
+**Script:** `leakage_axis.py` · frozen Chronos-T5-small (sampling, true 90%). Leakage
+ground truth = Chronos paper Table 3 (arXiv:2403.07815, verified): Benchmark I in-domain
+(IN training = "leaking") vs Benchmark II zero-shot (held out = "non-leaking"). Model is
+Chronos-T5 because the split is documented for T5, not Bolt. Figure: `output/fig_leakage.png`.
+
+| cut | leaking cov | non-leaking cov | Δ |
+|---|---|---|---|
+| all series | 69.6% | 72.0% | −2.4 |
+| low-shift (shift-controlled) | 71.9% | 78.9% | −7.0 |
+| hourly-only, low-shift (freq-matched) | 69.6% | 82.9% | −13.3 |
+
+**Findings (honest):**
+1. **Leakage does NOT inflate coverage.** Across all three cuts, "leaking" (in-training)
+   datasets have equal-or-LOWER coverage than held-out ones — the opposite of the
+   accuracy inflation leakage is documented to cause. Both groups sit far below the 90%
+   nominal line (overconfident), consistent with the shift/breadth results.
+2. **The cross-dataset comparison is inherently confounded.** The documented
+   leakage→accuracy effect does not cleanly reproduce here either (leaking sMAE 0.158 ≈
+   non-leaking 0.149) — because dataset-level leaking/non-leaking labels conflate leakage
+   with domain/frequency/intermittency. (Intermittent car_parts gave 0% coverage — a model
+   failure, not leakage — and was excluded; taxi_30min was a volatility outlier, excluded.)
+3. **Implication (strengthens the paper):** coverage/calibration appears LESS
+   leakage-sensitive than accuracy, so the large clean shift-collapse result is NOT a
+   leakage artifact. A definitive leakage-controlled coverage benchmark needs SAME-SERIES
+   temporal post-cutoff splits, which public benchmarks don't release [Meyer et al. 2510.13654]
+   — an open infrastructure gap. The dominant reliability threat for frozen TSFMs is
+   distribution shift, not leakage.
+
+**Caveat:** non-leaking hourly = traffic only (n=18 low-shift), so the freq-matched cut is
+a single non-leaking dataset; treat as indicative. Several Monash datasets failed to
+auto-download (transient DNS); used reliable Benchmark-I/II subsets.
+
+## Paper artifacts written — 2026-07-09
+- `revisions/paper3-workshop.tex` — workshop-length paper (Overleaf-ready; local tectonic
+  compile blocked by sandbox network, compiles on Overleaf like Paper 2). All sections
+  done except the leakage subsection (awaiting `leakage_axis.py` on the verified split).
+- `revisions/references.bib` — 27 verified citations.
+- `revisions/*.png` — 5 figures staged next to the tex.
+- `experiments/leakage_axis.py` — leakage harness (shift-controlled, accuracy sanity check),
+  awaiting verified LEAKING/NON-LEAKING dataset lists from Chronos's documented train/zero-shot split.
+
+## Next experiments (planned)
+1. **Shift axis (headline):** same model, calibrated-vs-shifted split — pick a dataset
+   with a regime change (or hold out a drifted segment) and show coverage drop.
+2. **Model axis:** add Chronos-2 (true 90%), Moirai-2 (reported ~70%@90% — reproduce the
+   overconfidence), Sundial, + seasonal-naive/ARIMA baselines.
+3. **Leakage axis:** leaking vs non-leaking split (GIFT-Eval pretrain corpus / post-cutoff).
+4. **Fix:** split-conformal + ACI/EnbPI on frozen residuals → recovered coverage + MPIW cost.
