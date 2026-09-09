@@ -1,0 +1,171 @@
+===== LEAKAGE SEED 0 NSAMP=500 =====
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+device=mps model=chronos-t5-small (sampling) true 90% SEED=0
+LEAKING(Benchmark I)=['m4_hourly', 'm4_daily', 'pedestrian_counts', 'kdd_cup_2018_without_missing']
+NONLEAKING(Benchmark II)=['traffic', 'tourism_monthly', 'tourism_quarterly', 'exchange_rate', 'm4_quarterly']
+
+  [leaking]
+    m4_hourly (H): 50 series  cov=82.4%  sMAE=0.237
+    m4_daily (D): 50 series  cov=79.6%  sMAE=0.288
+    pedestrian_counts (H): 50 series  cov=58.0%  sMAE=0.083
+    kdd_cup_2018_without_missing (H): 50 series  cov=86.9%  sMAE=0.438
+  [non-leaking]
+    traffic (H): 50 series  cov=88.0%  sMAE=0.140
+    tourism_monthly (M): 50 series  cov=61.1%  sMAE=0.514
+    tourism_quarterly (Q): 50 series  cov=69.8%  sMAE=0.428
+    exchange_rate (1): 40 series  cov=87.2%  sMAE=0.090
+    m4_quarterly (Q): 50 series  cov=90.5%  sMAE=0.449
+
+shift median = 0.269
+
+--- ALL series ---
+       LEAKING  n= 200  cov= 76.7%  sWidth=0.825  sMAE=0.261
+   NON-LEAKING  n= 240  cov= 79.0%  sWidth=1.021  sMAE=0.334
+
+--- LOW-SHIFT subset (shift controlled) ---
+       LEAKING  n= 132  cov= 78.0%  sWidth=0.595  sMAE=0.155
+   NON-LEAKING  n=  88  cov= 86.9%  sWidth=0.558  sMAE=0.149
+
+--- HOURLY-only, LOW-SHIFT (frequency matched) ---
+       LEAKING  n=  97  cov= 74.8%  sWidth=0.606  sMAE=0.166
+   NON-LEAKING  n=  18  cov= 89.6%  sWidth=0.577  sMAE=0.137
+
+=== leakage effect (low-shift) ===
+  Δcoverage (leaking - non-leaking) = -8.9 pts
+  accuracy: leaking is LESS accurate (ΔsMAE=-0.007)  [sanity: leakage should LOWER error]
+  freq-matched (hourly) Δcoverage = -14.8 pts
+
+figure -> /Users/aashanjaved/Desktop/Drive -D - Aashan/Research Assistant/papers/paper3-tsfm-uncertainty/experiments/rerun-2026-09/output/fig_leakage.png
+JSON -> /Users/aashanjaved/Desktop/Drive -D - Aashan/Research Assistant/papers/paper3-tsfm-uncertainty/experiments/rerun-2026-09/leakage_axis_results_seed0_n500.json
+===== MULTIMODEL SEED 0 NSAMP=500 =====
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+device=mps  true 90% interval  datasets=['m4_hourly', 'tourism_monthly', 'm4_weekly']  SEED=0
+  m4_hourly: 100 series H=48 season=24
+  tourism_monthly: 100 series H=24 season=12
+  m4_weekly: 100 series H=13 season=1
+  (chronos-2 unavailable: ImportError)
+  (moirai-2 unavailable: ModuleNotFoundError)
+
+chronos-sampling: overall 72.1%  | b1:85% b2:83% b3:70% b4:70% b5:52%  | collapse +33.0pts
+
+seasonal-naive: overall 75.1%  | b1:82% b2:80% b3:79% b4:78% b5:57%  | collapse +24.3pts
+
+figure -> /Users/aashanjaved/Desktop/Drive -D - Aashan/Research Assistant/papers/paper3-tsfm-uncertainty/experiments/rerun-2026-09/output/fig_multimodel.png
+JSON -> /Users/aashanjaved/Desktop/Drive -D - Aashan/Research Assistant/papers/paper3-tsfm-uncertainty/experiments/rerun-2026-09/multimodel_diagnosis_results_seed0_n500.json
+===== LEAKAGE SEED 1 NSAMP=500 =====
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+device=mps model=chronos-t5-small (sampling) true 90% SEED=1
+LEAKING(Benchmark I)=['m4_hourly', 'm4_daily', 'pedestrian_counts', 'kdd_cup_2018_without_missing']
+NONLEAKING(Benchmark II)=['traffic', 'tourism_monthly', 'tourism_quarterly', 'exchange_rate', 'm4_quarterly']
+
+  [leaking]
+    m4_hourly (H): 50 series  cov=82.1%  sMAE=0.237
+    m4_daily (D): 50 series  cov=80.3%  sMAE=0.298
+    pedestrian_counts (H): 50 series  cov=58.1%  sMAE=0.083
+    kdd_cup_2018_without_missing (H): 50 series  cov=86.8%  sMAE=0.437
+  [non-leaking]
+    traffic (H): 50 series  cov=87.4%  sMAE=0.140
+    tourism_monthly (M): 50 series  cov=61.1%  sMAE=0.517
+    tourism_quarterly (Q): 50 series  cov=70.2%  sMAE=0.430
+    exchange_rate (1): 40 series  cov=86.2%  sMAE=0.091
+    m4_quarterly (Q): 50 series  cov=91.5%  sMAE=0.448
+
+shift median = 0.269
+
+--- ALL series ---
+       LEAKING  n= 200  cov= 76.8%  sWidth=0.824  sMAE=0.264
+   NON-LEAKING  n= 240  cov= 79.0%  sWidth=1.008  sMAE=0.335
+
+--- LOW-SHIFT subset (shift controlled) ---
+       LEAKING  n= 132  cov= 78.0%  sWidth=0.593  sMAE=0.157
+   NON-LEAKING  n=  88  cov= 86.7%  sWidth=0.557  sMAE=0.148
+
+--- HOURLY-only, LOW-SHIFT (frequency matched) ---
+       LEAKING  n=  97  cov= 74.7%  sWidth=0.605  sMAE=0.166
+   NON-LEAKING  n=  18  cov= 89.6%  sWidth=0.579  sMAE=0.139
+
+=== leakage effect (low-shift) ===
+  Δcoverage (leaking - non-leaking) = -8.7 pts
+  accuracy: leaking is LESS accurate (ΔsMAE=-0.008)  [sanity: leakage should LOWER error]
+  freq-matched (hourly) Δcoverage = -14.9 pts
+
+figure -> /Users/aashanjaved/Desktop/Drive -D - Aashan/Research Assistant/papers/paper3-tsfm-uncertainty/experiments/rerun-2026-09/output/fig_leakage.png
+JSON -> /Users/aashanjaved/Desktop/Drive -D - Aashan/Research Assistant/papers/paper3-tsfm-uncertainty/experiments/rerun-2026-09/leakage_axis_results_seed1_n500.json
+===== MULTIMODEL SEED 1 NSAMP=500 =====
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+device=mps  true 90% interval  datasets=['m4_hourly', 'tourism_monthly', 'm4_weekly']  SEED=1
+  m4_hourly: 100 series H=48 season=24
+  tourism_monthly: 100 series H=24 season=12
+  m4_weekly: 100 series H=13 season=1
+  (chronos-2 unavailable: ImportError)
+  (moirai-2 unavailable: ModuleNotFoundError)
+
+chronos-sampling: overall 71.8%  | b1:85% b2:83% b3:68% b4:69% b5:53%  | collapse +32.4pts
+
+seasonal-naive: overall 75.1%  | b1:82% b2:80% b3:79% b4:78% b5:57%  | collapse +24.3pts
+
+figure -> /Users/aashanjaved/Desktop/Drive -D - Aashan/Research Assistant/papers/paper3-tsfm-uncertainty/experiments/rerun-2026-09/output/fig_multimodel.png
+JSON -> /Users/aashanjaved/Desktop/Drive -D - Aashan/Research Assistant/papers/paper3-tsfm-uncertainty/experiments/rerun-2026-09/multimodel_diagnosis_results_seed1_n500.json
+===== LEAKAGE SEED 2 NSAMP=500 =====
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+device=mps model=chronos-t5-small (sampling) true 90% SEED=2
+LEAKING(Benchmark I)=['m4_hourly', 'm4_daily', 'pedestrian_counts', 'kdd_cup_2018_without_missing']
+NONLEAKING(Benchmark II)=['traffic', 'tourism_monthly', 'tourism_quarterly', 'exchange_rate', 'm4_quarterly']
+
+  [leaking]
+    m4_hourly (H): 50 series  cov=81.9%  sMAE=0.240
+    m4_daily (D): 50 series  cov=80.4%  sMAE=0.291
+    pedestrian_counts (H): 50 series  cov=57.9%  sMAE=0.083
+    kdd_cup_2018_without_missing (H): 50 series  cov=86.7%  sMAE=0.438
+  [non-leaking]
+    traffic (H): 50 series  cov=87.8%  sMAE=0.140
+    tourism_monthly (M): 50 series  cov=60.6%  sMAE=0.515
+    tourism_quarterly (Q): 50 series  cov=69.8%  sMAE=0.430
+    exchange_rate (1): 40 series  cov=88.3%  sMAE=0.089
+    m4_quarterly (Q): 50 series  cov=92.0%  sMAE=0.447
+
+shift median = 0.269
+
+--- ALL series ---
+       LEAKING  n= 200  cov= 76.7%  sWidth=0.824  sMAE=0.263
+   NON-LEAKING  n= 240  cov= 79.3%  sWidth=1.018  sMAE=0.334
+
+--- LOW-SHIFT subset (shift controlled) ---
+       LEAKING  n= 132  cov= 78.3%  sWidth=0.597  sMAE=0.156
+   NON-LEAKING  n=  88  cov= 87.2%  sWidth=0.563  sMAE=0.148
+
+--- HOURLY-only, LOW-SHIFT (frequency matched) ---
+       LEAKING  n=  97  cov= 74.7%  sWidth=0.607  sMAE=0.167
+   NON-LEAKING  n=  18  cov= 90.0%  sWidth=0.580  sMAE=0.138
+
+=== leakage effect (low-shift) ===
+  Δcoverage (leaking - non-leaking) = -8.9 pts
+  accuracy: leaking is LESS accurate (ΔsMAE=-0.008)  [sanity: leakage should LOWER error]
+  freq-matched (hourly) Δcoverage = -15.4 pts
+
+figure -> /Users/aashanjaved/Desktop/Drive -D - Aashan/Research Assistant/papers/paper3-tsfm-uncertainty/experiments/rerun-2026-09/output/fig_leakage.png
+JSON -> /Users/aashanjaved/Desktop/Drive -D - Aashan/Research Assistant/papers/paper3-tsfm-uncertainty/experiments/rerun-2026-09/leakage_axis_results_seed2_n500.json
+===== MULTIMODEL SEED 2 NSAMP=500 =====
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+device=mps  true 90% interval  datasets=['m4_hourly', 'tourism_monthly', 'm4_weekly']  SEED=2
+  m4_hourly: 100 series H=48 season=24
+  tourism_monthly: 100 series H=24 season=12
+  m4_weekly: 100 series H=13 season=1
+  (chronos-2 unavailable: ImportError)
+  (moirai-2 unavailable: ModuleNotFoundError)
+
+chronos-sampling: overall 71.7%  | b1:85% b2:83% b3:69% b4:70% b5:52%  | collapse +33.2pts
+
+seasonal-naive: overall 75.1%  | b1:82% b2:80% b3:79% b4:78% b5:57%  | collapse +24.3pts
+
+figure -> /Users/aashanjaved/Desktop/Drive -D - Aashan/Research Assistant/papers/paper3-tsfm-uncertainty/experiments/rerun-2026-09/output/fig_multimodel.png
+JSON -> /Users/aashanjaved/Desktop/Drive -D - Aashan/Research Assistant/papers/paper3-tsfm-uncertainty/experiments/rerun-2026-09/multimodel_diagnosis_results_seed2_n500.json

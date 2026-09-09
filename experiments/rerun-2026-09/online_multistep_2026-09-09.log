@@ -1,0 +1,61 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+device=mps model=amazon/chronos-bolt-small H=12 warm=40 eval=120 gamma=0.05 target=80%
+
+Loading weights:   0%|          | 0/143 [00:00<?, ?it/s]Loading weights: 100%|██████████| 143/143 [00:00<00:00, 44468.08it/s]
+  exchange_rate: took 40 test entries = 8 distinct underlying series
+  m4_hourly: took 60 test entries = 60 distinct underlying series
+pooled origins: native=10800. Target 80%.
+
+       method | marg cov |  width |      low |      mid |     high |  extreme
+----------------------------------------------------------------------
+       native |    80.1% |  1.00x |    83.4% |    79.8% |    76.9% |    59.4%
+ static-split |    77.5% |  1.01x |    81.7% |    76.3% |    72.7% |    58.3%
+ windowed-CQR |    76.2% |  0.98x |    78.2% |    76.5% |    73.6% |    61.8%
+nonexch-CQR (rho-decay) |    75.1% |  0.95x |    77.8% |    75.1% |    71.7% |    59.4%
+          ACI |    77.2% |  1.04x |    78.8% |    77.0% |    76.0% |    66.6%
+windowed-CQR (leaky) |    78.2% |  0.99x |    79.3% |    78.4% |    77.4% |    69.0%
+  ACI (leaky) |    80.1% |  1.00x |    79.8% |    80.5% |    80.6% |    79.2%
+distinct streams per drift bin: {'low': {'n_test_entries': 100, 'n_distinct_underlying_series': 68, 'by_dataset_entries': {'exchange_rate': 40, 'm4_hourly': 60}, 'by_dataset_series': {'exchange_rate': 8, 'm4_hourly': 60}}, 'mid': {'n_test_entries': 92, 'n_distinct_underlying_series': 67, 'by_dataset_entries': {'exchange_rate': 32, 'm4_hourly': 60}, 'by_dataset_series': {'exchange_rate': 7, 'm4_hourly': 60}}, 'high': {'n_test_entries': 73, 'n_distinct_underlying_series': 64, 'by_dataset_entries': {'exchange_rate': 13, 'm4_hourly': 60}, 'by_dataset_series': {'exchange_rate': 4, 'm4_hourly': 60}}, 'extreme': {'n_test_entries': 57, 'n_distinct_underlying_series': 55, 'by_dataset_entries': {'exchange_rate': 4, 'm4_hourly': 53}, 'by_dataset_series': {'exchange_rate': 2, 'm4_hourly': 53}}}
+per-origin records -> /Users/aashanjaved/Desktop/Drive -D - Aashan/Research Assistant/papers/paper3-tsfm-uncertainty/experiments/rerun-2026-09/online_multistep_per_origin.npz
+
+dataset composition of each drift bin: {'low': {'exchange_rate': 3366, 'm4_hourly': 2034}, 'mid': {'exchange_rate': 765, 'm4_hourly': 2475}, 'high': {'exchange_rate': 126, 'm4_hourly': 1494}, 'extreme': {'exchange_rate': 63, 'm4_hourly': 477}}
+
+ARMS vs native, Bonferroni over 28 intervals (200k resamples), extreme bin:
+  static-split                -1.17 adjusted CI [ -8.25,  +6.10]  excludes 0: False
+  windowed-CQR                +2.41 adjusted CI [ -4.49,  +9.78]  excludes 0: False
+  nonexch-CQR (rho-decay)     -0.06 adjusted CI [ -7.15,  +6.82]  excludes 0: False
+  ACI                         +7.21 adjusted CI [ -0.61, +15.90]  excludes 0: False
+
+ACI - windowed-CQR, extreme bin, BY DATASET:
+  exchange_rate    clusters=  2 origins=  63 effect= -0.93
+  m4_hourly        clusters= 53 origins= 477 effect= +5.56
+
+ACI - native, extreme bin, BY DATASET:
+  exchange_rate    clusters=  2 origins=  63 effect= +4.89
+  m4_hourly        clusters= 53 origins= 477 effect= +7.51
+
+PRIMARY CONTRAST on m4_hourly clusters ONLY, Bonferroni-28: +5.56 adjusted CI [+1.70, +10.60]  clusters=53  excludes 0: True
+leave-one-cluster-out, POOLED 55-cluster contrast: full +4.80, range [+4.32, +5.35]
+leave-one-cluster-out, m4_hourly clusters ONLY:    full +5.56, range [+5.02, +5.99]  (53 clusters)
+  (both are stability checks on the point estimate, NOT uncertainty intervals)
+
+WIDTH RATIO vs native, distribution per bin (median is what Table/Section 4 quote):
+  ACI low      median 1.02  mean 1.18  p75 1.48  p90 2.04  max 11.2
+  ACI mid      median 1.04  mean 1.27  p75 1.58  p90 2.29  max 7.4
+  ACI high     median 1.07  mean 1.26  p75 1.62  p90 2.19  max 7.4
+  ACI extreme  median 1.10  mean 1.36  p75 1.84  p90 2.27  max 6.6
+
+PRIMARY CONTRAST, Bonferroni over 28 intervals (200k resamples): +4.80 pts  adjusted CI [+1.26, +9.77]  excludes 0: True
+
+PAIRED, STREAM-CLUSTERED bootstrap of (scheme - native), 2000 resamples of streams:
+  static-split           extreme bin:   -1.2 pts  95% CI [  -5.6,   +3.2]  streams=55  excludes 0: False
+  windowed-CQR           extreme bin:   +2.4 pts  95% CI [  -1.9,   +6.9]  streams=55  excludes 0: False
+  nonexch-CQR (rho-decay) extreme bin:   -0.1 pts  95% CI [  -4.4,   +4.0]  streams=55  excludes 0: False
+  ACI                    extreme bin:   +7.2 pts  95% CI [  +2.2,  +12.3]  streams=55  excludes 0: True
+  windowed-CQR (leaky)   extreme bin:   +9.6 pts  95% CI [  +5.9,  +13.2]  streams=55  excludes 0: True
+  ACI (leaky)            extreme bin:  +19.7 pts  95% CI [ +15.7,  +23.4]  streams=55  excludes 0: True
+  ACI - windowed-CQR     extreme bin:   +4.8 pts  95% CI [  +2.5,   +7.6]  excludes 0: True
+
+JSON -> /Users/aashanjaved/Desktop/Drive -D - Aashan/Research Assistant/papers/paper3-tsfm-uncertainty/experiments/rerun-2026-09/online_multistep_results.json
+
+figure -> /Users/aashanjaved/Desktop/Drive -D - Aashan/Research Assistant/papers/paper3-tsfm-uncertainty/experiments/rerun-2026-09/output/fig_online_multistep.png

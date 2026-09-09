@@ -1,0 +1,29 @@
+{
+  "script": "seed_coverage.py",
+  "model": "amazon/chronos-bolt-small",
+  "dataset": "m4_hourly",
+  "H": 48,
+  "n_series": 200,
+  "n_points": 9600,
+  "rows": [
+    {
+      "nominal": 0.8,
+      "coverage": 0.8205208333333334,
+      "gap": 0.02052083333333332,
+      "mpiw": 1629.8324429582556
+    },
+    {
+      "nominal": 0.6,
+      "coverage": 0.6317708333333333,
+      "gap": 0.031770833333333304,
+      "mpiw": 981.6534044120709
+    },
+    {
+      "nominal": 0.4,
+      "coverage": 0.42239583333333336,
+      "gap": 0.022395833333333337,
+      "mpiw": 587.7182137858867
+    }
+  ],
+  "note": "Deterministic: Chronos-Bolt quantile head, no sampling."
+}

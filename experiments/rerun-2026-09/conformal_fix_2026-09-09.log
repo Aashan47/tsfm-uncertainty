@@ -1,0 +1,109 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+device=mps  model=amazon/chronos-bolt-small  native 80% interval
+
+Loading weights:   0%|          | 0/143 [00:00<?, ?it/s]Loading weights: 100%|██████████| 143/143 [00:00<00:00, 45865.68it/s]
+
+MECHANISM TEST, with an information-free control:
+  dataset             model rho   persistence-null rho     gain
+  m4_hourly              +0.606                 +0.055   +0.551
+  m4_daily               +0.684                 +0.663   +0.021
+  tourism_monthly        +0.385                 -0.141   +0.526
+  m4_weekly              +0.773                 +0.569   +0.204
+  POOLED                 +0.672                 +0.252   +0.421
+pooled test series across 4 datasets. Target coverage 80%.
+
+shift bin |         native |     global-CQR | normalized-CQR | shift-keyed CQR (obs.) | weighted-CQR (obs., localized) | persistence-keyed CQR (obs.) | mondrian-CQR (oracle)
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+        1 |          88.0% |          84.7% |          85.9% |          83.9% |          85.1% |          85.8% |          84.8%
+        2 |          84.0% |          82.3% |          83.1% |          79.7% |          81.8% |          81.2% |          80.2%
+        3 |          82.9% |          80.9% |          81.3% |          81.6% |          80.9% |          80.0% |          76.9%
+        4 |          82.7% |          81.7% |          81.0% |          81.6% |          82.0% |          81.2% |          76.8%
+        5 |          71.4% |          71.6% |          70.3% |          72.1% |          72.4% |          71.3% |          79.9%
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+  overall |          82.0% |          80.4% |          80.5% |          80.0% |          80.6% |          80.1% |          79.6%
+
+HIGH-SHIFT BIN, Bonferroni over 30 intervals (200000 resamples):
+  global-CQR                        +0.2 adjusted CI [-1.19,+1.53]  excludes 0: False
+  normalized-CQR                    -1.1 adjusted CI [-3.17,+0.65]  excludes 0: False
+  shift-keyed CQR (obs.)            +0.7 adjusted CI [-2.60,+3.87]  excludes 0: False
+  weighted-CQR (obs., localized)    +1.0 adjusted CI [-1.96,+3.80]  excludes 0: False
+  persistence-keyed CQR (obs.)      -0.1 adjusted CI [-3.99,+3.27]  excludes 0: False
+  mondrian-CQR (oracle)             +8.5 adjusted CI [+5.09,+12.56]  excludes 0: True
+
+HIGH-SHIFT BIN, PER DATASET (paired vs native; * = 95% CI excludes 0, B = also survives Bonferroni over the 24 per-dataset cells):
+  m4_hourly        n=  7  native= 59.5%
+      global-CQR                        +0.00 [ +0.00, +0.00]   
+      normalized-CQR                    -3.57 [ -5.95, -1.49] *B
+      shift-keyed CQR (obs.)            -0.89 [ -4.46, +1.79]   
+      weighted-CQR (obs., localized)    -0.60 [-16.67,+13.99]   
+      persistence-keyed CQR (obs.)      +0.30 [ +0.00, +0.89]   
+      mondrian-CQR (oracle)            +14.88 [ +5.36,+25.30] *B
+  m4_daily         n= 31  native= 66.1%
+      global-CQR                        -0.92 [ -2.07, +0.00]   
+      normalized-CQR                    -0.23 [ -0.69, +0.00]   
+      shift-keyed CQR (obs.)            +2.76 [ -1.61, +6.91]   
+      weighted-CQR (obs., localized)    +1.15 [ -2.07, +4.15]   
+      persistence-keyed CQR (obs.)      +0.00 [ -4.15, +3.69]   
+      mondrian-CQR (oracle)            +12.44 [ +7.60,+18.20] *B
+  tourism_monthly  n= 51  native= 75.3%
+      global-CQR                        +2.29 [ +1.23, +3.51] *B
+      normalized-CQR                    +2.29 [ +1.47, +3.27] *B
+      shift-keyed CQR (obs.)            +2.94 [ +0.74, +5.31] * 
+      weighted-CQR (obs., localized)    +2.86 [ +1.06, +4.90] *B
+      persistence-keyed CQR (obs.)      +3.68 [ +1.63, +6.05] *B
+      mondrian-CQR (oracle)             +7.92 [ +5.07,+11.27] *B
+  m4_weekly        n= 20  native= 73.8%
+      global-CQR                        -3.46 [ -5.77, -1.54] *B
+      normalized-CQR                   -10.38 [-13.85, -6.92] *B
+      shift-keyed CQR (obs.)            -7.69 [-12.69, -3.46] *B
+      weighted-CQR (obs., localized)    -3.46 [ -7.31, -0.77] * 
+      persistence-keyed CQR (obs.)     -10.00 [-18.08, -3.46] *B
+      mondrian-CQR (oracle)             +1.54 [ +0.38, +3.08] * 
+
+WEIGHTED ARM, effective sample size of the kernel weights over calibration SERIES: median 105.3, min 1.5, max 122.8 (calibration halves: {'m4_hourly': 150, 'm4_daily': 150, 'tourism_monthly': 150, 'm4_weekly': 150})
+
+WEIGHTED ARM, bandwidth sensitivity (high-shift bin coverage %):
+  bandwidth 0.25 sigma:  85.9   81.8   80.9   81.8   71.3
+  bandwidth 1 sigma:  84.6   82.0   81.2   81.6   71.5
+
+WEIGHTED ARM DIAGNOSTIC: infinite-radius rows = 0 of 600 test series  detail={}
+
+PAIRED bootstrap of (scheme - native) per bin, same series in both arms:
+  global-CQR                -3.3 [ -5.3, -1.6]* |  -1.7 [ -3.7, -0.5]* |  -1.9 [ -4.0, -0.3]* |  -1.0 [ -2.2, +0.1]  |  +0.2 [ -0.6, +1.0] 
+  normalized-CQR            -2.0 [ -3.4, -1.0]* |  -0.9 [ -1.6, -0.3]* |  -1.6 [ -2.6, -0.6]* |  -1.8 [ -2.9, -0.7]* |  -1.1 [ -2.4, +0.1] 
+  shift-keyed CQR (obs.)    -4.0 [ -6.5, -1.9]* |  -4.3 [ -6.6, -2.5]* |  -1.3 [ -3.0, +0.4]  |  -1.1 [ -2.4, +0.1]  |  +0.7 [ -1.3, +2.6] 
+  weighted-CQR (obs., localized)  -2.8 [ -5.0, -1.1]* |  -2.2 [ -4.2, -0.9]* |  -1.9 [ -4.1, -0.1]* |  -0.7 [ -2.0, +0.4]  |  +1.0 [ -0.7, +2.7] 
+  persistence-keyed CQR (obs.)  -2.2 [ -5.0, +0.3]  |  -2.8 [ -5.6, -0.3]* |  -2.9 [ -5.4, -0.8]* |  -1.6 [ -3.6, +0.1]  |  -0.1 [ -2.5, +2.1] 
+  mondrian-CQR (oracle)     -3.1 [ -5.2, -1.4]* |  -3.8 [ -6.2, -2.1]* |  -5.9 [ -8.7, -3.5]* |  -6.0 [ -8.7, -3.7]* |  +8.5 [ +6.3,+11.0]*
+  (* = 95% CI excludes zero)
+
+bootstrap 95% CIs (2,000 resamples of series within each bin):
+  bin 1 (n=117) |  84.8- 90.8 |  81.0- 88.1 |  82.4- 88.9 |  79.9- 87.3 |  81.7- 88.2 |  81.8- 89.4 |  81.1- 88.1
+  bin 2 (n=119) |  79.9- 87.6 |  78.0- 86.2 |  79.1- 87.1 |  75.4- 84.0 |  77.6- 85.7 |  76.8- 85.5 |  75.6- 84.2
+  bin 3 (n=124) |  78.9- 86.5 |  76.3- 85.2 |  77.0- 85.3 |  77.3- 85.6 |  76.8- 85.3 |  75.4- 84.3 |  71.9- 81.8
+  bin 4 (n=131) |  79.3- 85.9 |  77.9- 85.1 |  77.2- 84.7 |  77.8- 85.3 |  77.9- 85.8 |  77.1- 85.0 |  72.2- 81.2
+  bin 5 (n=109) |  66.3- 76.2 |  66.4- 76.3 |  65.4- 74.8 |  67.0- 77.1 |  67.6- 77.3 |  65.9- 76.7 |  75.4- 84.1
+ width x  |          1.00  |          0.99  |          0.97  |          0.99  |          0.98  |          0.99  |          0.97    (MEDIAN per-series ratio; no arithmetic mean of ratios anywhere)
+
+width ratio vs native, MEDIAN per-series, BY EVALUATION BIN (the reallocation the all-bin summary hides):
+  native                            1.00   1.00   1.00   1.00   1.00
+  global-CQR                        0.96   0.96   1.00   1.00   1.00
+  normalized-CQR                    0.95   0.95   0.98   0.98   0.98
+  shift-keyed CQR (obs.)            0.96   0.94   1.00   1.00   1.00
+  weighted-CQR (obs., localized)    0.93   0.94   0.98   0.99   1.00
+  persistence-keyed CQR (obs.)      0.99   0.98   0.99   1.00   1.00
+  mondrian-CQR (oracle)             0.95   0.90   0.96   0.97   1.08
+
+width ratio vs native, pooled WITHIN each dataset (scales differ by orders of magnitude, so these are not pooled across datasets):
+  native                           m4_daily=1.00  m4_hourly=1.00  m4_weekly=1.00  tourism_monthly=1.00
+  global-CQR                       m4_daily=0.99  m4_hourly=1.00  m4_weekly=0.95  tourism_monthly=1.00
+  normalized-CQR                   m4_daily=0.98  m4_hourly=0.95  m4_weekly=0.80  tourism_monthly=1.04
+  shift-keyed CQR (obs.)           m4_daily=0.99  m4_hourly=1.00  m4_weekly=0.93  tourism_monthly=1.02
+  weighted-CQR (obs., localized)   m4_daily=1.01  m4_hourly=1.00  m4_weekly=0.95  tourism_monthly=1.02
+  persistence-keyed CQR (obs.)     m4_daily=0.99  m4_hourly=1.00  m4_weekly=0.93  tourism_monthly=1.01
+  mondrian-CQR (oracle)            m4_daily=0.98  m4_hourly=1.00  m4_weekly=0.94  tourism_monthly=1.00
+per-series coverage vectors -> /Users/aashanjaved/Desktop/Drive -D - Aashan/Research Assistant/papers/paper3-tsfm-uncertainty/experiments/rerun-2026-09/conformal_fix_per_series.npz
+
+JSON -> /Users/aashanjaved/Desktop/Drive -D - Aashan/Research Assistant/papers/paper3-tsfm-uncertainty/experiments/rerun-2026-09/conformal_fix_results.json
+
+figure -> /Users/aashanjaved/Desktop/Drive -D - Aashan/Research Assistant/papers/paper3-tsfm-uncertainty/experiments/rerun-2026-09/output/fig_conformal_fix.png

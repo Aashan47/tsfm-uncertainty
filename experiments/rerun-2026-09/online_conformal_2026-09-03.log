@@ -1,0 +1,21 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+device=mps  model=amazon/chronos-bolt-small  target 80%  warmup=100 eval=150 window=100 gamma=0.03
+
+Loading weights:   0%|          | 0/143 [00:00<?, ?it/s]Loading weights: 100%|██████████| 143/143 [00:00<00:00, 41022.19it/s]
+  exchange_rate: took 40 series
+  m4_hourly: took 60 series
+
+pooled 100 series x 150 eval steps. Target coverage 80%.
+local-dev = mean |rolling(30) coverage - 80%| per series (lower=better conditional validity)
+
+        method |  marg cov | |marg-80| | local-dev |   width
+--------------------------------------------------------------
+        native |     88.6% |      8.6 |     11.1 |   1.00x
+  static-split |     81.5% |      1.5 |      9.6 |   0.60x
+  windowed-CQR |     80.8% |      0.8 |      8.0 |   0.59x
+           ACI |     80.1% |      0.1 |      6.4 |   0.61x
+
+JSON -> /Users/aashanjaved/Desktop/Drive -D - Aashan/Research Assistant/papers/paper3-tsfm-uncertainty/experiments/rerun-2026-09/online_conformal_results.json
+
+figure -> /Users/aashanjaved/Desktop/Drive -D - Aashan/Research Assistant/papers/paper3-tsfm-uncertainty/experiments/rerun-2026-09/output/fig_online_aci.png
+figure -> /Users/aashanjaved/Desktop/Drive -D - Aashan/Research Assistant/papers/paper3-tsfm-uncertainty/experiments/rerun-2026-09/output/fig_online_single.png

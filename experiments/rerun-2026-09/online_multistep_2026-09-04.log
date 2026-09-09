@@ -1,0 +1,22 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+device=mps model=amazon/chronos-bolt-small H=12 warm=40 eval=120 gamma=0.05 target=80%
+
+  exchange_rate: took 40
+  m4_hourly: took 60
+pooled origins: native=10800. Target 80%.
+
+       method | marg cov |  width |      low |      mid |     high |  extreme
+----------------------------------------------------------------------
+       native |    80.1% |  1.00x |    83.4% |    79.8% |    76.9% |    59.4%
+ static-split |    77.5% |  0.71x |    81.7% |    76.3% |    72.7% |    58.3%
+ windowed-CQR |    76.2% |  0.92x |    78.2% |    76.5% |    73.6% |    61.8%
+          ACI |    77.2% |  1.08x |    78.8% |    77.0% |    76.0% |    66.6%
+windowed-CQR (leaky) |    78.2% |  0.94x |    79.3% |    78.4% |    77.4% |    69.0%
+  ACI (leaky) |    80.1% |  1.00x |    79.8% |    80.5% |    80.6% |    79.2%
+distinct streams per drift bin: {'low': {'n_distinct_streams': 100, 'by_dataset': {'exchange_rate': 40, 'm4_hourly': 60}}, 'mid': {'n_distinct_streams': 92, 'by_dataset': {'exchange_rate': 32, 'm4_hourly': 60}}, 'high': {'n_distinct_streams': 73, 'by_dataset': {'exchange_rate': 13, 'm4_hourly': 60}}, 'extreme': {'n_distinct_streams': 57, 'by_dataset': {'exchange_rate': 4, 'm4_hourly': 53}}}
+
+dataset composition of each drift bin: {'low': {'exchange_rate': 3366, 'm4_hourly': 2034}, 'mid': {'exchange_rate': 765, 'm4_hourly': 2475}, 'high': {'exchange_rate': 126, 'm4_hourly': 1494}, 'extreme': {'exchange_rate': 63, 'm4_hourly': 477}}
+
+JSON -> /Users/aashanjaved/Desktop/Drive -D - Aashan/Research Assistant/papers/paper3-tsfm-uncertainty/experiments/rerun-2026-09/online_multistep_results.json
+
+figure -> /Users/aashanjaved/Desktop/Drive -D - Aashan/Research Assistant/papers/paper3-tsfm-uncertainty/experiments/rerun-2026-09/output/fig_online_multistep.png

@@ -1,0 +1,14 @@
+Coverage of the empirical [q05, q95] of N draws,
+under PERFECT calibration. Nominal = 90%. 400000 replicates, seed 7.
+
+     N |  expected coverage | shortfall (pts)
+------------------------------------------------
+    20 |             81.66% |            8.34
+    50 |             86.71% |            3.29
+   100 |             88.28% |            1.72
+   200 |             88.98% |            1.02
+   300 |             89.48% |            0.52
+   500 |             89.52% |            0.48
+  1000 |             89.80% |            0.20
+
+JSON -> /Users/aashanjaved/Desktop/Drive -D - Aashan/Research Assistant/papers/paper3-tsfm-uncertainty/experiments/rerun-2026-09/shift_estimator_ceiling_results.json

@@ -1,0 +1,44 @@
+{
+  "script": "online_conformal.py",
+  "model": "amazon/chronos-bolt-small",
+  "alpha": 0.2,
+  "warmup": 100,
+  "eval": 150,
+  "window": 100,
+  "gamma": 0.03,
+  "maxctx": 500,
+  "datasets": [
+    "exchange_rate",
+    "m4_hourly"
+  ],
+  "n_series": 100,
+  "eval_steps_per_series": 150,
+  "local_dev_window": 30,
+  "methods": {
+    "native": {
+      "marginal_coverage_pct": 88.59333333333333,
+      "abs_gap_from_target": 8.593333333333334,
+      "local_deviation": 11.078236914600547,
+      "width_ratio_vs_native": 1.0
+    },
+    "static-split": {
+      "marginal_coverage_pct": 81.52666666666667,
+      "abs_gap_from_target": 1.5266666666666708,
+      "local_deviation": 9.625344352617079,
+      "width_ratio_vs_native": 0.600412144696967
+    },
+    "windowed-CQR": {
+      "marginal_coverage_pct": 80.81333333333333,
+      "abs_gap_from_target": 0.8133333333333326,
+      "local_deviation": 8.026721763085398,
+      "width_ratio_vs_native": 0.5876222042012859
+    },
+    "ACI": {
+      "marginal_coverage_pct": 80.12,
+      "abs_gap_from_target": 0.12000000000000455,
+      "local_deviation": 6.387327823691459,
+      "width_ratio_vs_native": 0.6112751465795767
+    }
+  },
+  "note": "Deterministic: Chronos-Bolt quantile head, 1-step rolling, no sampling, no RNG. local-dev = mean |rolling(30) coverage - 80%| per series."
+}

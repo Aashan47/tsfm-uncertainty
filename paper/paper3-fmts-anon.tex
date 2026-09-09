@@ -1,0 +1,624 @@
+% Paper 3, FMTS @ NeurIPS 2026 (ANONYMIZED, official NeurIPS 2026 template, double-blind workshop).
+% ---------------------------------------------------------------------------------------------
+% HOW TO USE (Overleaf, using the "Formatting Instructions For NeurIPS 2026" template you opened):
+% 1. Replace the WHOLE contents of the template's main.tex with THIS file.
+% 2. Keep neurips_2026.sty and checklist.tex in the project (they came with the template).
+% 3. Drag in the 4 figures + references.bib from the fmts/ folder.
+% 4. Recompile. It uses the [dblblindworkshop] option -> authors auto-anonymized + line numbers.
+% This file is already anonymized: no name, email, ORCID, or self-identifying links.
+% FMTS CFP: "Up to 4 pages, excluding references and appendices." The body ends on p.4; references,
+% appendices and the checklist follow, all excluded by the CFP.
+% ---------------------------------------------------------------------------------------------
+\documentclass{article}
+
+\usepackage[dblblindworkshop]{neurips_2026}   % double-blind WORKSHOP track (anonymous + line numbers)
+% After acceptance, change to: \usepackage[dblblindworkshop, final]{neurips_2026}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{graphicx}
+\usepackage{xcolor}        % needed by the NeurIPS checklist answer macros (\answerYes etc.)
+
+\title{When Does a Frozen Time-Series Foundation Model's Uncertainty Fail, and What Actually Fixes It?}
+\workshoptitle{Foundation Models for Temporal Systems (FMTS)}
+
+% In [dblblindworkshop] mode this author block is auto-replaced by "Anonymous Author(s)". Leave it.
+\author{%
+  Anonymous Author(s) \\
+  Affiliation \\
+  Address \\
+  \texttt{email} \\
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Open time-series foundation models (TSFMs) are deployed zero-shot, and practitioners read their
+native quantile outputs as calibrated prediction intervals. Recent work shows on a single domain that aggregate
+benchmarks hide a regime-dependent failure of these intervals~\cite{wang2026regime}. We ask how far
+that generalises, and what repairs it. Across frozen Chronos-Bolt and Chronos-T5, which share a T5 backbone and one vendor so that this is
+within-family evidence, plus a seasonal-naive baseline on public benchmarks, we show three things. \textbf{(1)~Diagnosis:} for Chronos-Bolt, pooled coverage sits near
+its nominal level while the interval \emph{fails in the most-shifted fifth of series}, dropping to
+$71.7\%$ at a nominal $80\%$ with a bootstrap CI entirely below target, while a relative-horizon cut
+varies by only $4.4$ points and never falls more than $1$ below nominal: the failure tracks
+\emph{regime shift}, not forecast distance. That cliff shape is pooled: within datasets it is
+m4\_daily's, the other three declining $3$--$5$ points into the top bin. Chronos-T5 fails
+differently, overconfident even pooled and graded rather than top-quintile.
+\textbf{(2)~Negative result:} none of eight fixed-rule wrappers, five static (global, normalized,
+shift-keyed, localized weighted, persistence-keyed) and three sequential (static split, trailing
+window, fixed-weight nonexchangeable), repairs the \emph{pooled} conditional under-coverage
+detectably. Three arms condition on shift through a \emph{scalar} statistic,
+two condition on nothing, and the rest on width, recency or age, so what we close is fixed-rule
+conformal keyed on a scalar summary, not post-hoc repair at large; residual-model conformal~\cite{xu2023spci,xu2023enbpi} and
+true likelihood-ratio weighting are untested and stay open; the last two are kernel-localized and fixed-decay members
+of the families nearest prior work builds on.
+An oracle grouping by the \emph{realized} shift lifts it by a paired
+$+8.5$ points $[+6.3,+11.0]$, so the failure is fixable miscalibration given oracle knowledge of the
+shift, but native \emph{over}-covers in the other four bins, so what the arms
+do there is move toward nominal, not lose. That null is an \emph{average} of opposite-signed detectable effects: the same
+correction lifts tourism\_monthly for all five static arms and lowers m4\_weekly for all five, so
+the pooled bound is not a per-dataset one. \textbf{(3)~The online remedy buys one bin and loses two:}
+with all ACI feedback lagged by the horizon, \emph{online} conformal lifts the most-drifted blocks
+from $59.4\%$ to $66.6\%$. Against a trailing-window control on identical origins, which isolates the
+$\alpha$ loop, that is $+4.8$ points, Bonferroni-adjusted $[+1.3,+9.8]$; that bin is $53$ of $55$
+clusters m4\_hourly, so it is one dataset's result. Against \emph{native} the lift is $+7.2$ and does \emph{not} survive the same
+correction, and the control is itself below native marginally. It loses $4.5$ and $2.8$ points in the two calmest bins, runs wider than native in
+\emph{every} bin, and still reaches only $66.6\%$. We also flag a trap: with one-step
+origins and $12$-step blocks an unlagged calibration buffer sees $11$ of the $12$ values it
+predicts, worth $12.5$ points. We claim no new algorithm; we contribute a shift-honest reliability
+study of a frozen model's own intervals, reproducible on a laptop with public data.
+\end{abstract}
+
+\section{Introduction and setup}
+Time-series foundation models such as Chronos~\cite{ansari2024chronos},
+TimesFM~\cite{das2024timesfm}, Moirai~\cite{woo2024moirai} and Lag-Llama~\cite{rasul2023lagllama}
+forecast unseen series zero-shot
+and emit probabilistic outputs that deployments consume as prediction intervals with an implied
+coverage guarantee. But ``probabilistic'' is not ``calibrated,'' and a model's pretraining
+distribution is not the user's deployment distribution. The recent TSFM calibration
+audit~\cite{adler2026beyond} finds these models better calibrated than baseline forecasters and
+not systematically over- or under-confident, which our pooled $81.1\%$ at a nominal $80\%$ is
+consistent with, though our second model at a nominal $90\%$ is not; to our knowledge its evaluation does not cover distribution shift. Two works come closest. \cite{wang2026regime} show on traffic
+speed that aggregate benchmarks hide regime-dependent failure, interval coverage falling to about
+$55\%$ against $90\%$ at transitions: our phenomenon, on one domain.
+\cite{martinezgil2026adaptive} apply post-hoc adaptive conformal with weighted quantiles to
+\emph{frozen} foundation models under shift, but for anomaly detection.
+Conformal-for-time-series work~\cite{gibbs2021aci,angelopoulos2023pid,sun2025cptc} assumes a
+sequential feedback loop and is not evaluated on frozen native intervals;
+\cite{achour2025conformaltsfm} targets data scarcity. \textbf{We do not claim to discover that
+frozen TSFM intervals fail under shift.} We contribute a measurement broader in data and
+narrower in model families than~\cite{wang2026regime}, with controls it does not report; a
+negative result over eight fixed-rule wrappers, five static
+and three sequential, including kernel-localized and fixed-decay members of the
+weighted~\cite{tibshirani2019weighted} and nonexchangeable~\cite{barber2023beyond} families that
+nearest work relies on; and two findings we
+have not seen reported, a lookahead that inflates the apparent online remedy, and the fact
+that the remedy is wider than the native interval in every bin while covering less in three of four.
+
+\textbf{Setup.} Frozen Chronos-Bolt-small (48M, quantile head; widest honest native interval $80\%$)
+and Chronos-T5-small (sampling; used for the nominal-$90\%$ comparison), zero-shot on public
+GluonTS datasets. Each experiment uses a different dataset set, stated where it is used: the
+shift diagnosis pools m4\_hourly, m4\_daily, tourism\_monthly and m4\_weekly (reported in that order);
+the second-model comparison drops m4\_daily; and the online experiments use exchange\_rate and m4\_hourly. For context
+$y_{1:T-H}$ and target $y_{T-H+1:T}$ we measure empirical coverage and width; our scale-free shift score is
+$s=|\bar y_{\text{target}}-\bar y_{\text{context tail}}|/\sigma(\text{context})$, with
+$\sigma$ floored at $0.01|\bar y_{\text{context}}|$ to keep near-constant contexts out of the top bin.
+Nonconformity is the CQR score~\cite{romano2019cqr} at the finite-sample level
+$\lceil(1-\alpha)(n+1)\rceil/n$.
+
+\section{Diagnosis: the native interval fails on the most-shifted series}
+Pooled over all series the native interval sits near its nominal level ($81.1\%$ at a nominal
+$80\%$), though not uniformly: the four datasets give $81.3/79.2/78.6/86.4\%$.
+Binning $1{,}739$ series into shift quintiles ($n\!\approx\!348$ per bin) gives
+$86.0/82.8/82.7/82.0/71.7\%$. \textbf{One of these differences is load-bearing and the rest are
+not, and we are explicit about which.} The top quintile fails: $71.7\%$ is $10.3$ points below the
+fourth bin and $8.3$ below the $80\%$ target, and its bootstrap $95\%$ CI $[69.1,74.3]$ lies entirely
+below nominal and is disjoint from the lowest bin's $[83.8,87.9]$ (Fig.~\ref{fig:shift}, right).
+Across the lower four bins there is a gentle decline, a weighted trend of $-1.2$ points per bin
+($z=-2.55$, $p=0.011$ unadjusted), but we rest nothing on it: no pairwise difference among those
+bins survives Bonferroni over the six comparisons (the smallest, $p=0.0089$, misses
+$\alpha^*=0.0083$), and their $4.0$-point spread is no larger than the $4.4$ points we report across
+relative horizons below. We claim no fitted changepoint: the top bin spans $0.53$ to $4.95$, a range
+set by the quintile boundary. So, \emph{pooled}, the native interval holds to within a few
+points across most of the shift range and then fails in the most-shifted fifth. Within datasets that cliff is m4\_daily's alone; the other three
+decline by $3$--$5$ points into the top bin (Appendix~\ref{app:confound}). Neither dataset composition nor the
+$\sigma$ denominator explains that (Appendix~\ref{app:confound}), though the pooled magnitude is
+dominated by m4\_daily and a denominator-free score removes the top-quintile-only shape.
+
+That failure tracks shift rather than \emph{relative} forecast distance. A cut on relative horizon
+(step$/H$), bootstrapped over the same series, spans $79.0$--$83.4\%$: it is not inert, since its best
+and worst bins separate, but it has no monotone trend and its worst bin sits $1.0$ point below
+nominal against the shift cut's $8.3$. Two caveats on that cut and on the width, both in
+Appendix~\ref{app:confound}. The native interval does widen across shift bins, but not in step
+with the miscoverage. Under-coverage under shift is not confined to this one model
+(Fig.~\ref{fig:multimodel}, detail in Appendix~\ref{app:second}): frozen Chronos-T5 at a nominal
+$90\%$ is overconfident overall and declines $85.4$ to $52.1\%$, but in a \emph{graded} shape, so
+the top-quintile-only reading holds pooled for Chronos-Bolt at $80\%$ and not for this model. A
+seasonal-naive baseline collapses too, by $24.3$ points against the model's $33$, so a substantial
+part of the effect belongs to the task. Both models share a T5 backbone and one vendor, and both are the \texttt{small}
+checkpoint, third of the four released Bolt sizes and third of the five Chronos-T5 sizes, so larger
+variants are untested; this is within-family evidence and a class-level claim needs an
+independently pretrained model.
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.40\textwidth]{fig_shift_collapse.png}
+\caption{Native $80\%$ coverage of frozen Chronos-Bolt. Both cuts vary by about four points across
+most of their range; what separates them is the top shift quintile, which falls $8.3$ points below
+nominal, against a worst relative-horizon bin $1.0$ point below. Error bars are bootstrap $95\%$
+CIs. The second-model comparison is Fig.~\ref{fig:multimodel}.}
+\label{fig:shift}
+\end{figure}
+
+\section{Negative result: no scalar-shift-conditional repair of the pooled failure}
+On all four datasets capped at $300$ series each, a more balanced composition than Section~2's, we
+split each dataset $50/50$ and wrap the frozen forecasts with six schemes, five fixed-rule and one
+oracle, scoring coverage per shift bin (target $80\%$; Table~\ref{tab:fix}, Fig.~\ref{fig:fix}). Because every scheme wraps the \emph{same} forecasts on the
+\emph{same} series, we compare them by a paired bootstrap of the per-series difference against
+native rather than by overlapping marginal intervals (Appendix~\ref{app:ci}). The \emph{oracle}
+Mondrian scheme (groups by \emph{realized} shift) lifts the high-shift bin from $71.4$ to $79.9\%$,
+a paired $+8.5$ points with $95\%$ CI $[+6.3,+11.0]$, and $[+5.1,+12.6]$ after Bonferroni over this
+experiment's $30$ paired cells, so the collapse is \emph{fixable calibration}.
+\textbf{Reading the other four bins correctly matters here.} Native
+\emph{over}-covers in bins 1--4 ($88.0/84.0/82.9/82.7$ against $80$), so lowering them is movement
+toward nominal, not loss: every fixed-rule arm moves all four toward target, and mean absolute deviation from nominal
+falls from $5.2$ to $3.1$--$4.2$ points. The oracle is the best-calibrated conditionally
+($2.3$), though its other bins split, two toward nominal and two overshooting below it
+(Appendix~\ref{app:ci}).
+All five \emph{fixed-rule} schemes leave the high-shift bin at $70.3$--$72.4\%$ and none differs
+detectably from native there: global ($+0.2$), normalized ($-1.1$), shift-keyed ($+0.7$), a
+\emph{localized weighted} conformal on the same observable shift ($+1.0$), a kernel-localized member of the
+weighted family~\cite{tibshirani2019weighted}, and a \emph{persistence-keyed} scheme ($-0.1$) on a
+context-only proxy that runs no model (Appendix~\ref{app:ci}).
+\textbf{The negative result is a bound on capability.} Per dataset the high-shift deficit against
+$80\%$ is $4.7$ (tourism\_monthly), $6.2$ (m4\_weekly), $13.9$ (m4\_daily) and $20.5$ (m4\_hourly),
+and the best fixed-rule arm on each leaves $1.0$, $9.6$, $11.1$ and $20.2$. A scalar shift key delivers at most $3.7$ points anywhere,
+closing the one dataset whose deficit was already small and doing nothing where it is large. The per-dataset effects are individually detectable in both
+directions (Appendix~\ref{app:ci}). Section~4 adds a fixed-weight \emph{nonexchangeable}
+scheme~\cite{barber2023beyond} in the sequential setting, which is also ineffective. \textbf{Why, tested rather than asserted.} The natural
+explanation, that the model cannot see the shift coming, is only half right. Against an
+information-free control the model's predicted shift adds a usable increment on three of four
+datasets and none on m4\_daily, which dominates the collapse; there its raw correlation is the
+second highest of four, and what is missing is anything the model adds over persistence
+(Appendix~\ref{app:mech}). So the warning usually exists, keying on it still fails, and where the
+failure is worst a model-free rule reproduces it entirely. The route we test is closed, not post-hoc repair in
+general: \cite{wang2026regime} repair with external historical knowledge our wrappers exclude.
+
+
+
+\begin{table}[t]\centering\footnotesize
+\caption{Coverage by shift quintile (\%), target $80\%$, on the $600$-series test half
+($n=117/119/124/131/109$ per bin, on all four datasets capped at $300$ series each; its bin edges are computed on
+that pool and land within $0.012$ of Section~2's on the four interior edges). Bins 2--4 and all thirty paired
+differences are in Appendix~\ref{app:ci}. Only the oracle lifts the high-shift bin, and it does so
+by moving the other bins, two toward nominal and two below it. ``weighted'' keys on the model's own predicted shift
+through a Gaussian kernel, ``persistence'' on a context-only proxy that runs no model. The width row is the median per-series ratio, never a mean of
+ratios; it is an all-bin summary, and the per-bin reallocation behind it is in
+Appendix~\ref{app:ci} along with the constructions, a bandwidth check, the kernel's effective
+sample size and per-dataset widths. Bootstrap $95\%$ CIs per cell are in
+Appendix~\ref{app:ci}; in the high-shift bin all five fixed-rule schemes are indistinguishable from
+native.}
+\label{tab:fix}
+\begin{tabular}{lccccccc}
+\toprule
+shift bin & native & global & normalized & shift-keyed & weighted & persistence & oracle\\
+\midrule
+1 (low) & 88.0 & 84.7 & 85.9 & 83.9 & 85.1 & 85.8 & 84.8\\
+5 (high) & \textbf{71.4} & 71.6 & 70.3 & 72.1 & 72.4 & 71.3 & \textbf{79.9}\\
+overall & 82.0 & 80.4 & 80.5 & 80.0 & 80.6 & 80.1 & 79.6\\
+width ($\times$native) & 1.00 & 0.99 & 0.97 & 0.99 & 0.98 & 0.99 & 0.97\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Online conformal buys one bin with width and loses two for nothing}
+The negative result points to \emph{sequential} adaptation. Adaptive Conformal Inference
+(ACI)~\cite{gibbs2021aci} updates $\alpha_{t+1}=\alpha_t+\gamma(\alpha-\mathrm{err}_t)$ from observed
+coverage, with $\gamma=0.05$. Two analytic choices, an archived
+one-step run at $\gamma=0.03$ and an earlier stratification on a different scale, are on the record
+in Appendix~\ref{app:second}. This experiment
+runs on a \emph{different} dataset pair from the diagnosis: 8 exchange\_rate series ($40$
+rolling-window streams) and 60 m4\_hourly series. We update from the \emph{block-averaged}
+miscoverage over the $H{=}12$ horizon rather than a binary indicator, so the long-run guarantee
+of~\cite{gibbs2021aci} does not transfer directly. ACI runs one $\alpha$ per series, not per shift stratum, (buffer, warm-up and the nonexchangeable arm's
+$\rho$ are in Appendix~\ref{app:second}). We stratify only for reporting, on the diagnosis's own score
+$s=|\Delta\bar y|/\sigma(\text{context})$ with the same $\max(H,20)$ tail, here $20$ points; the most-drifted bin is the top $5\%$ of origins ($n{=}540$ of $10{,}800$), a sharper cut
+than Section~2's top quintile. There native falls to $59.4\%$ (Fig.~\ref{fig:online}).
+\textbf{A lookahead has to be cleared first, and it costs most of the
+apparent remedy.} Origins advance one step while the horizon is $12$, so an unlagged calibration
+buffer holds the previous block, sharing $11$ of $12$ values with the current target, and the
+$\alpha$ update is computed from a block that overlaps the next target in $11$ steps. Neither is observable at forecast time. Lagging all feedback by $H$
+(except the static arm's warm-up quantile, whose last blocks overlap the first evaluated targets,
+which flatters that arm, and it still fails), \emph{ACI lifts the most-drifted bin from
+$59.4\%$ only to $66.6\%$}, not the $79.2\%$ the unlagged version reports: the lookahead alone is
+worth $12.5$ points, and $7.2$ of recovery remain, of which a fixed-level window supplies $2.4$.
+We report both, since the unlagged setup is what a naive rolling-origin implementation produces.
+Our primary comparison is ACI against the trailing-window control on identical origins, which
+isolates the $\alpha$ loop since the two share buffer, window and lag: $+4.8$ $[+2.5,+7.6]$,
+$[+1.3,+9.8]$ after Bonferroni over this experiment's family of $28$. Against native ACI is $+7.2$
+$[+2.2,+12.3]$, which does \emph{not} survive that correction. The $+4.8$ is also a right tail
+rather than a typical cluster: its per-cluster median is $+0.83$ and five of $55$ clusters supply
+$47\%$ of it (Appendix~\ref{app:second}, with the family, the resampling limits, the composition
+check and when we fixed the primary). ACI
+is $-4.5$ and $-2.8$ in the two calmest bins and ends $2.9$ points below native marginally. A fixed-weight nonexchangeable
+scheme~\cite{barber2023beyond} reaches $59.4\%$, $-0.1$ $[-4.4,+4.0]$ against native and about $2.5$
+points \emph{below} the trailing-window control while running narrower than it. \textbf{ACI does not
+redistribute coverage; it is wider than native in every bin and covers less in three of four.} Its
+median per-origin width relative to native rises monotonically, $1.02/1.04/1.07/1.10$, and the
+penalty is heavy-tailed, so the median understates what a deployment pays
+(Appendix~\ref{app:second}). Marginally it is dominated by native, $2.9$ points less coverage at
+$1.04\times$ the width, and still reaches only $66.6\%$ against $80\%$. \textbf{This is an m4\_hourly result.} The bin's $55$ clusters are $53$
+m4\_hourly and $2$ exchange\_rate, which disagree in sign: the primary contrast is $+5.6$ on the
+former and $-0.9$ on the latter, so the bootstrap carries no between-dataset variance. It survives
+restatement, $+5.6$ with adjusted $[+1.7,+10.6]$ on m4\_hourly alone, but it remains one dataset's
+result. The bin is also defined by \emph{realized} drift, which Section~3
+shows the model flags unevenly, so a deployer cannot target it. Richer online methods
+(Conformal-PID~\cite{angelopoulos2023pid}, CPTC~\cite{sun2025cptc}, the $\gamma$-free
+variants~\cite{zaffran2022agaci,gibbs2024fullyadaptive}) are the natural next step.
+
+
+\section{Limitations}
+Zero-shot means no fine-tuning, not unseen data: \emph{three} of four diagnosis datasets are in
+Chronos's in-domain benchmark~\cite{ansari2024chronos}, $1{,}373$ of $1{,}739$ series. Both negative bounds are pooled, and unequal: the static arms
+have a working positive control and the sequential arms have none (Appendix~\ref{app:ci}).
+
+
+
+
+{\footnotesize
+\setlength{\itemsep}{0pt}
+\bibliographystyle{plain}
+\bibliography{references}}
+
+\appendix
+\section{Monte Carlo budget for the sampling model}
+\label{app:mc}
+(Every experiment in this paper has an archived script, run log and results JSON. None are yet in
+the public deposit, which predates these reruns and will be updated at camera-ready. One further
+archived run is not used in the paper: a $200$-series m4\_hourly pilot at nominal $80/60/40\%$,
+which covered $82.1/63.2/42.2\%$. It agrees with the near-nominal pooled reading and is superseded
+by the $1{,}739$-series diagnosis, so we record it here rather than in the body.)
+Chronos-T5 has no quantile head, so its interval is the empirical $[q_{05},q_{95}]$ of $N$ sampled
+trajectories. That estimator does not attain $90\%$ coverage even for a perfectly calibrated
+forecaster. Simulating it on standard normal draws ($400{,}000$ replicates, numpy's default linear
+interpolation; script and log archived) gives expected coverage $81.7\%$ at $N{=}20$, $86.7\%$ at
+$N{=}50$, $89.0\%$ at $N{=}200$ and $89.5\%$ at $N{=}500$. The simulation uses normal draws, so it bounds the estimator's own bias rather than modelling
+Chronos-T5's predictive law, but at small $N$ a large part of any measured ``overconfidence'' is an
+artifact of the estimator rather than a property of the model: at
+$N{=}20$ a perfectly calibrated forecaster scores $81.7\%$. All Chronos-T5 numbers we report use
+$N{=}500$, where the residual bias is about half a point, so the effective ceiling is $89.5\%$
+rather than $90\%$.
+
+\section{The mechanism test and its null}
+\label{app:mech}
+Predicted and realized shift are ratios sharing a subtrahend and a divisor, so a raw correlation
+between them is partly construction. We therefore compare against a persistence ``forecast'' blind to
+the target. Pooled, the model reaches Spearman $\rho=0.67$ against the null's $0.25$. Per dataset the
+gain over the null is $+0.55$ (m4\_hourly), $+0.53$ (tourism\_monthly), $+0.20$ (m4\_weekly) and
+$+0.02$ (m4\_daily), which Appendix~\ref{app:confound} identifies as dominating the pooled collapse
+in Section~2 (Section~3's own pool is more balanced). The model's raw correlation on m4\_daily is
+$0.684$, the second highest of the four; what is absent there is any increment over persistence. That
+persistence signal is itself deployable, so we test it as a keying variable rather than leaving the
+hole: it is the ``persistence'' column of Table~\ref{tab:fix}, and it also fails, reaching $71.3\%$
+in the high-shift bin at a paired $-0.1$ $[-2.5,+2.1]$. The warning that exists is therefore not
+usable by grouping, whether the model supplies it or a context-only rule does.
+
+\section{Confound checks on the shift diagnosis}
+\label{app:confound}
+Both checks are deterministic reruns of the Section~2 pipeline on the same $1{,}739$ pooled series
+(script, log and JSON archived with the code).
+
+\textbf{Dataset composition.} The quintiles are global over four datasets whose overall coverage
+spans $78.6$--$86.4\%$, so an imbalanced top bin could produce the drop on its own. Removing each
+dataset's own mean coverage gives $85.6/82.6/83.0/82.3/71.7\%$ against the raw
+$86.0/82.8/82.7/82.0/71.7\%$: composition accounts for $0.5$ of the $14.3$-point drop. A quintile cut
+computed \emph{within} each dataset reproduces the decline in all four, with top-minus-bottom gaps of
+$-5.4$ (m4\_hourly), $-23.0$ (m4\_daily), $-7.7$ (tourism\_monthly) and $-10.9$ (m4\_weekly) points.
+\textbf{The cliff \emph{shape}, however, is one dataset's.} Top-minus-bottom sums a gradient and a
+step, so we also report the bin-4-to-bin-5 drop, which is what ``fails only in the top fifth'' means:
+$-14.6$ on m4\_daily against $-4.6$, $-4.3$ and $-3.4$ on the other three. Only m4\_daily shows a
+cliff; the rest show a $3$--$5$ point step of the same size as the gentle decline we rest nothing on,
+and m4\_weekly's most-shifted fifth still covers $79.5\%$. So the top-quintile-only shape is a
+property of the pool, not of every dataset in it.
+
+\textbf{The shift score's denominator.} Because $s$ divides by $\sigma(\text{context})$, quiet-context
+series enter the top bin more readily, so the collapse could be a low-$\sigma$ effect. Binning on
+$\sigma$ alone (normalized within dataset) gives $80.3/79.4/82.1/83.5/80.0\%$, a $4.1$-point spread
+with no decline, and the Spearman correlation between $s$ and normalized $\sigma$ is $-0.06$. A
+denominator-free score $|\Delta\bar y|/|\bar y_{\text{context}}|$ gives
+$84.4/84.9/78.9/80.8/76.2\%$: the same direction, attenuated to $3.8$ points below nominal in the
+top bin rather than $8.3$. The effect size is thus proxy-dependent even though its sign is not.
+
+\textbf{Width.} Normalized MPIW per bin is $0.66, 0.69, 1.26, 1.09, 1.30$: it grows overall but not
+monotonically, and most of the growth falls between bins 2 and 3, where coverage does not move. So
+the native interval widens under shift without tracking where it fails.
+
+\textbf{Power of the two bounds.} The static arms exclude repairs above $+2.7$ points, $+3.9$ after
+adjustment, on $109$ independent series; the sequential arms exclude only $+6.9$ and $+9.8$ on $55$
+clusters. In the static experiment the same design and correction detect the oracle at $+8.5$
+$[+5.1,+12.6]$, so a wrapper closing the $8.6$-point deficit would have been seen and one worth a
+few points would not. The sequential family has no positive control: against a
+$20.6$-point deficit it failed to detect even ACI's own $+7.2$ after correction, so its $+6.9$ and
+$+9.8$ record the design's sensitivity rather than the absence of a repair.
+
+\textbf{Stability.} Re-binning five subsamples of $300$ series from the same pool leaves the top-bin
+failure in place ($72.8\pm4.4\%$). That is a stability check on the binning, not a replication.
+
+\textbf{The relative-horizon cut is not the same functional.} It pools absolute lead times from
+$3$ to $48$ steps and so cannot isolate absolute forecast distance, and it bootstraps a single-step
+indicator where the shift bins bootstrap a per-series mean over all steps. The two spreads are
+therefore not directly comparable, which is why Section~2 rests on the direction and the
+below-nominal margin rather than on the ratio of the spreads.
+
+\textbf{Horizon.} Mean absolute horizon per bin is $26.3, 27.6, 22.1, 23.8, 20.1$ steps. Because $H$
+is fixed per dataset, this carries no within-dataset information and is an exact re-expression of the
+composition shift above, not a third check. We record it only so that the relative-horizon cut in
+Section~2 is not mistaken for an absolute-horizon control.
+
+\section{Bootstrap intervals for Table~\ref{tab:fix}}
+\label{app:ci}
+Bootstrap $95\%$ CIs, $2{,}000$ resamples of the per-series coverages within each bin, all seven
+columns of Table~\ref{tab:fix} in its column order.
+
+\begin{center}\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{lccccccc}
+\toprule
+bin ($n$) & native & global & normalized & shift-keyed & weighted & persistence & oracle\\
+\midrule
+1 (117) & 84.8--90.8 & 81.0--88.1 & 82.4--88.9 & 79.9--87.3 & 81.7--88.2 & 81.8--89.4 & 81.1--88.1\\
+2 (119) & 79.9--87.6 & 78.0--86.2 & 79.1--87.1 & 75.4--84.0 & 77.6--85.7 & 76.8--85.5 & 75.6--84.2\\
+3 (124) & 78.9--86.5 & 76.3--85.2 & 77.0--85.3 & 77.3--85.6 & 76.8--85.3 & 75.4--84.3 & 71.9--81.8\\
+4 (131) & 79.3--85.9 & 77.9--85.1 & 77.2--84.7 & 77.8--85.3 & 77.9--85.8 & 77.1--85.0 & 72.2--81.2\\
+5 (109) & 66.3--76.2 & 66.4--76.3 & 65.4--74.8 & 67.0--77.1 & 67.6--77.3 & 65.9--76.7 & 75.4--84.1\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+
+
+Full coverage grid (\%) by shift quintile, in the column order of Table~\ref{tab:fix}
+(native, global, normalized, shift-keyed, weighted, persistence, oracle): bin 2 is
+$84.0/82.3/83.1/79.7/81.8/81.2/80.2$, bin 3 $82.9/80.9/81.3/81.6/80.9/80.0/76.9$ and bin 4
+$82.7/81.7/81.0/81.6/82.0/81.2/76.8$.
+
+\textbf{The two new arms.} The weighted arm reweights the calibration scores by a Gaussian kernel on
+the distance between each calibration series' predicted shift and the test series', bandwidth
+$0.5\sigma$ over the calibration half. It is kernel-localized rather than likelihood-ratio weighted,
+so we claim no finite-sample guarantee for it. The persistence arm groups on
+$|y_T-\bar y_{\text{tail}}|/\sigma(\text{context})$, which uses the context only and runs no model;
+we test it because the mechanism check (Appendix~\ref{app:mech}) shows that proxy carries nearly all
+of the model's warning, so a negative result over model-keyed wrappers alone would be incomplete.
+Both \emph{deployable} grouping edge sets are fit on the calibration halves only. The oracle's are not, and it is stronger
+than its name suggests: its groups \emph{are} the evaluation bins, the same variable used to score
+every arm, fit on quantiles of the realized shift over all $1{,}200$ series. It is therefore a
+per-stratum recalibration fit to the exact partition it is scored on, and it bounds what stratum
+knowledge could buy, not what a deployable rule could. Since we use it as the positive control this
+matters: the $+2.7$ and $+3.9$ exclusion bounds are read off the arms' own intervals and do not
+depend on it. Its pooled $79.9\%$ is also an average, of $74.4/78.6/83.3/75.4$ across m4\_hourly,
+m4\_daily, tourism\_monthly and m4\_weekly, so it overshoots on the $47\%$ of the bin that is
+tourism\_monthly and misses by $5.6$ and $4.6$ on two others. Width ratios pooled within each
+dataset, since dataset widths differ by orders of magnitude: global $1.00/0.99/1.00/0.95$,
+normalized $0.95/0.98/1.04/0.80$, shift-keyed $1.00/0.99/1.02/0.93$, weighted
+$1.00/1.01/1.02/0.95$, persistence $1.00/0.99/1.01/0.93$ and oracle $1.00/0.98/1.00/0.94$ on
+m4\_hourly, m4\_daily, tourism\_monthly and m4\_weekly. The kernel's weights lean on a
+median of $105$ of the $150$ calibration series per dataset (minimum $1.5$), so it is localized
+without being degenerate, and rerunning it at $0.25\sigma$ and $1.0\sigma$ gives high-shift cells of
+$71.3$ and $71.5$ against $72.4$, so the arm is not an artifact of one bandwidth.
+
+Marginal intervals are the wrong comparison here: all six schemes wrap the same forecasts on the
+same series, so we bootstrap the per-series \emph{difference} against native ($2{,}000$ resamples).
+All thirty cells are below; $^*$ marks an interval excluding zero.
+
+\begin{center}\footnotesize
+\begin{tabular}{lccccc}
+\toprule
+scheme $-$ native & bin 1 & bin 2 & bin 3 & bin 4 & bin 5\\
+\midrule
+global-CQR & $-3.3^*$ & $-1.7^*$ & $-1.9^*$ & $-1.0$ & $+0.2$\\
+normalized-CQR & $-2.0^*$ & $-0.9^*$ & $-1.6^*$ & $-1.8^*$ & $-1.1$\\
+shift-keyed CQR & $-4.0^*$ & $-4.3^*$ & $-1.3$ & $-1.1$ & $+0.7$\\
+weighted (localized) & $-2.8^*$ & $-2.2^*$ & $-1.9^*$ & $-0.7$ & $+1.0$\\
+persistence-keyed & $-2.2$ & $-2.8^*$ & $-2.9^*$ & $-1.6$ & $-0.1$\\
+mondrian (oracle) & $-3.1^*$ & $-3.8^*$ & $-5.9^*$ & $-6.0^*$ & $+8.5^*$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Width, by bin.} Median per-series width ratio against native, bins 1--5. This is what the all-bin row in
+Table~\ref{tab:fix} summarises over, and it shows the oracle's repair is not free:
+
+\begin{center}\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccccc}
+\toprule
+scheme & bin 1 & bin 2 & bin 3 & bin 4 & bin 5\\
+\midrule
+global & 0.96 & 0.96 & 1.00 & 1.00 & 1.00\\
+normalized & 0.95 & 0.95 & 0.98 & 0.98 & 0.98\\
+shift-keyed & 0.96 & 0.94 & 1.00 & 1.00 & 1.00\\
+weighted & 0.93 & 0.94 & 0.98 & 0.99 & 1.00\\
+persistence & 0.99 & 0.98 & 0.99 & 1.00 & 1.00\\
+oracle & 0.95 & 0.90 & 0.96 & 0.97 & \textbf{1.08}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The oracle buys bin 5 by widening it $8\%$ while narrowing the calm bins by $3$--$11\%$: a genuine
+reallocation of interval width, not free coverage. The five fixed-rule arms move width by at most
+$7\%$ anywhere and by $0$--$2\%$ in bin 5, which is the mechanical reason they are near-no-ops
+there: they cannot deliver a repair they never pay for.
+
+\textbf{The other four bins.} Native over-covers in all of them ($88.0/84.0/82.9/82.7$ against
+$80$), so a scheme that lowers them may be improving conditional calibration rather than paying for
+bin 5. All five fixed-rule arms move all four toward nominal. The oracle splits: bins 1--2 toward
+nominal ($88.0\!\to\!84.8$, $84.0\!\to\!80.2$), bins 3--4 past it ($82.9\!\to\!76.9$,
+$82.7\!\to\!76.8$). Mean absolute deviation from nominal across the five bins is $5.2$ for native,
+$3.1$--$4.2$ for the fixed-rule arms and $2.3$ for the oracle.
+
+\textbf{The bin-5 null decomposes.} Paired differences against native inside bin 5, per dataset
+($^*$ = $95\%$ CI excludes zero, $^\dagger$ = also survives Bonferroni over these $24$ cells):
+
+\begin{center}\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lccccc}
+\toprule
+dataset ($n$, native) & global & normalized & shift-keyed & weighted & persistence\\
+\midrule
+tourism\_monthly (51, 75.3) & $+2.3^{*\dagger}$ & $+2.3^{*\dagger}$ & $+2.9^*$ & $+2.9^{*\dagger}$ & $+3.7^{*\dagger}$\\
+m4\_daily (31, 66.1) & $-0.9$ & $-0.2$ & $+2.8$ & $+1.2$ & $+0.0$\\
+m4\_weekly (20, 73.8) & $-3.5^{*\dagger}$ & $-10.4^{*\dagger}$ & $-7.7^{*\dagger}$ & $-3.5^*$ & $-10.0^{*\dagger}$\\
+m4\_hourly (7, 59.5) & $+0.0$ & $-3.6^{*\dagger}$ & $-0.9$ & $-0.6$ & $+0.3$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Eleven of these twenty per-dataset cells have intervals excluding zero and nine survive the
+adjustment, and they run in both directions, so the pooled null is a cancellation rather than a
+uniform absence of effect. The oracle in the same bin is $+14.9^{*\dagger}$ (m4\_hourly),
+$+12.4^{*\dagger}$ (m4\_daily), $+7.9^{*\dagger}$ (tourism\_monthly) and $+1.5^*$ (m4\_weekly): it
+is the one arm positive everywhere. Every arm here, oracle included, is already calibrated within
+its own dataset, so this is heterogeneity in how well a scalar shift key works, not evidence about
+an untested grouping variable. The consequence we do draw is narrow: our pooled exclusion bounds an
+average, so a per-dataset repair worth a few points is not excluded, as tourism\_monthly's $+3.7$
+shows directly.
+
+Read across the pooled table, none of the five fixed-rule schemes changes bin 5 detectably while
+every one of them detectably \emph{lowers} at least two calm bins; the oracle is the only scheme that lifts bin 5, and
+it lowers all four others to do it. We report the whole table because the null cells are load-bearing
+for our negative result and the negative cells cut against the schemes we are arguing about.
+
+\section{The second model in detail}
+\label{app:second}
+Context length is uncapped in the diagnosis and conformal experiments, and capped at $400$ points
+in this comparison and $500$ in the online ones. The online arms use a $250$-score lagged buffer after a $40$-origin
+warm-up, and the nonexchangeable arm reweights that buffer by $\rho^{\text{age}}$ with $\rho=0.99$
+fixed a priori. \textbf{The primary contrast, in full.} The declared family is $28$ intervals: six arms against
+native in four bins, plus ACI against the window in those four. Adjusted, ACI-vs-window is
+$[+1.3,+9.8]$ and ACI-vs-native $[-0.6,+15.9]$. We ran $200{,}000$ resamples so Monte Carlo error
+would not drive the $0.089$th percentile, but $55$ clusters cannot resolve a tail that fine, so read
+the adjusted interval as the limit of this design rather than a precise bound. We name the
+ACI-vs-window contrast primary on mechanism, and disclose that we fixed it in the same revision that
+repaired the clustering unit, the grouping edges and the width estimator, all of which moved it,
+rather than before seeing them.
+
+\textbf{Clustering unit.} GluonTS emits rolling windows as separate test entries, so
+exchange\_rate's $40$ entries are five windows over $8$ underlying series sharing an item id, while
+m4\_hourly's $60$ are $60$ series. Every bootstrap here clusters on the underlying series, not the
+entry, which costs about a third of the apparent units in the calm bins ($100$ entries are $68$
+series in the calmest) and two of the four exchange\_rate entries in the extreme bin. Clustering on
+the entry would have overstated precision exactly where the calm-bin losses are measured.
+
+\textbf{ACI's width penalty is heavy-tailed.} Median per-origin ratios against native are
+$1.02/1.04/1.07/1.10$ across the four bins; the means are $1.18/1.27/1.26/1.36$ and the $90$th
+percentiles $2.0/2.3/2.2/2.3$, with a maximum of $11.2\times$. Widths are median per-origin ratios
+throughout, never pooled across the two datasets, whose native widths differ by about
+$15{,}500\times$ at the median and $93{,}000\times$ at the mean.
+Leave-one-cluster-out on the primary contrast spans $[+4.3,+5.4]$ around the pooled $+4.8$ and
+$[+5.0,+6.0]$ around the m4\_hourly $+5.6$; those are stability checks on the point estimate, not
+uncertainty intervals, and the distribution below is the more honest statement.
+
+\textbf{The primary contrast is a right tail, not a central tendency.} Across the $55$ clusters the
+per-cluster mean effect has median $+0.83$ points, $31$ are positive, $12$ are exactly zero and $24$
+are at or below zero; the five largest by total contribution supply $47\%$, and without them the
+contrast is $+2.7$ rather than $+4.8$. Leave-one-cluster-out cannot see this: the five driving
+clusters carry $4$ to $13$ of the bin's $540$ origins each, so dropping any one of them barely moves
+the pooled mean. We therefore report the distribution rather than resting on that check.
+
+\textbf{Dataset composition of the drift bins.} Section~2 gets a composition check and this
+experiment needs the same one. exchange\_rate supplies $62/24/8/12\%$ of the origins in the four
+bins, and the two datasets have unlike native profiles: exchange\_rate covers
+$84.8/66.8/47.2/60.6\%$ across bins, non-monotone and worst in the \emph{high} bin, while
+m4\_hourly covers $80.9/83.8/79.4/59.3\%$, flat then a cliff. So the pooled $83.4/79.8/76.9/59.4$ is
+a mixture of two shapes: the extreme-bin drop is within-dataset for m4\_hourly and survives, but the
+intermediate decline is composition and we claim nothing from it. The \emph{high} bin carries a
+second effect we do not headline, ACI $+12.2$ against native on exchange\_rate and $-2.0$ on
+m4\_hourly, on $4$ underlying series.
+
+\textbf{The static-split arm.} Reported here since it is one of the six arms in the declared family:
+it reaches $58.3\%$ in the extreme bin, $-1.2$ $[-5.6,+3.2]$ against native, $77.5\%$ marginally at a
+median per-origin width of $1.01\times$ native. Per dataset that is $0.90\times$ on m4\_hourly and $1.08\times$ on
+exchange\_rate as median per-origin ratios; as ratios of \emph{pooled raw} widths, the estimator we
+avoid, the same arm reads $0.71\times$ and $1.11\times$. The two datasets' native widths differ by
+four to five orders of magnitude depending on the estimator, so a raw pooled ratio is
+m4\_hourly's alone.
+Marginal median per-origin widths for the other arms are $0.98$ (window), $0.95$ (nonexchangeable),
+$1.04$ (ACI) and $0.99$ (leaky window); the leaky window reaches $69.0\%$ in the extreme bin against
+the leak-free $61.8\%$. Its warm-up quantile is the one place feedback is not lagged, since its
+last warm-up blocks overlap the first evaluated targets; that flatters this arm, and it still fails.
+
+Two analytic choices in the online experiment:
+$\gamma=0.05$ was fixed a priori and an archived one-step run used $\gamma=0.03$, neither chosen on
+the reported outcome; and an earlier version stratified origins on $\sigma$ of the last $20$ points
+rather than $\sigma(\text{context})$, so re-stratifying to match the diagnosis score raised native's
+extreme-bin coverage from $47.8$ to $59.4\%$. Frozen Chronos-T5 replaces Bolt's quantile head with
+sampling; we draw $N{=}500$ trajectories
+because a smaller budget cannot attain $90\%$ even under perfect calibration (Appendix~\ref{app:mc}),
+which leaves an achievable ceiling of $89.5\%$. Overall coverage is $71.7$--$72.1\%$ across three
+seeds. Per-quintile coverage is $85.4/82.8/68.9/69.5/52.1\%$ on the run's own bin edges, computed on
+its own $300$ series ($n{=}60$ per bin, no error bars), so these are not Section~2's bins. The
+comparison changes model, decoding, nominal level, dataset set and $n$ at once, and is therefore not
+a decoding-head ablation. The seasonal-naive baseline covers $57.3\%$ at high shift against the
+model's $52.1$--$53.1\%$ and $75.1\%$ overall; on m4\_weekly it reduces to a last-value random walk,
+since that data carries no usable season, and its interval is built from the target series' own
+in-context residuals, so it is empirically calibrated on the series being forecast in a way the
+frozen model's is not. We did not measure its width.
+
+\textbf{The unit of the conformal level.} All static arms take the finite-sample level over
+per-(series, step) scores, so the atoms within a series are not exchangeable and the level is
+nominal rather than guaranteed. It is applied identically to every arm, so the paired comparisons
+are unaffected; we state it because the level is quoted in Section~1. The pool also drops series
+whose context is near-constant ($\sigma(\text{context})$ below $10^{-6}$ of the level), a handful
+per dataset, in addition to the $\sigma$ floor.
+
+\section{The companion contamination cut}
+\label{app:contam}
+The cut runs frozen Chronos-T5 at a nominal $90\%$ over nine datasets, so it is not the model, level
+or dataset set of the diagnosis. Across three seeds at $N{=}500$ it gives in-corpus minus held-out
+coverage of $-2.2$ to $-2.6$ points over four datasets against five, $-8.7$ to $-8.9$ on a
+shift-controlled cut, and $-14.8$ to $-15.4$ on a frequency-matched cut that rests on a single
+held-out dataset ($n{=}18$) after two outcome-dependent exclusions, one of which removes a held-out
+dataset scoring $0\%$ and so flatters that direction. Every cut points away from contamination
+flattering our result, and every cut is confounded by domain and frequency, so we report it and rest
+nothing on it.
+
+\section{Supporting figures}
+\label{app:figs}
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.52\textwidth]{fig_multimodel.png}
+\caption{Under-coverage under shift also appears for a second Chronos variant at a nominal $90\%$
+interval, in a differently shaped, graded decline; it covers less often than seasonal-naive in the
+three most-shifted bins and more in the two least. Point estimates from seed 2 at $N{=}500$, on the
+run's own bin edges; no error bars.}
+\label{fig:multimodel}
+\end{figure}
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.52\textwidth]{fig_conformal_fix.png}
+\caption{No fixed-rule wrapper, the localized weighted arm included, lifts high-shift coverage; the
+oracle does, by moving the other bins, two toward nominal and two below it. Per-cell and paired intervals in
+Appendix~\ref{app:ci}.}
+\label{fig:fix}
+\end{figure}
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.52\textwidth]{fig_online_multistep.png}
+\caption{With feedback lagged by the horizon, online ACI narrows but does not close the gap in the
+most-drifted blocks; the unlagged variants, shown for contrast, look far better because their
+calibration buffer contains most of what they are predicting.}
+\label{fig:online}
+\end{figure}
+
+\clearpage
+% Checklist included in case the venue requires it; the venue page states no checklist policy. If FMTS's OpenReview instructions say
+% the checklist is not required for the workshop, delete the next line.
+\newpage
+\input{checklist.tex}
+
+\end{document}

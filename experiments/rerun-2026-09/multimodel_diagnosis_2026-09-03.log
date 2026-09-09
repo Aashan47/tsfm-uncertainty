@@ -1,0 +1,51 @@
+===== SEED 0 =====
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+device=mps  true 90% interval  datasets=['m4_hourly', 'tourism_monthly', 'm4_weekly']  SEED=0
+  m4_hourly: 100 series H=48 season=24
+  tourism_monthly: 100 series H=24 season=12
+  m4_weekly: 100 series H=13 season=1
+  (chronos-2 unavailable: ImportError)
+  (moirai-2 unavailable: ModuleNotFoundError)
+
+chronos-sampling: overall 68.5%  | b1:83% b2:77% b3:67% b4:67% b5:48%  | collapse +34.7pts
+
+seasonal-naive: overall 75.1%  | b1:82% b2:80% b3:79% b4:78% b5:57%  | collapse +24.3pts
+
+figure -> /Users/aashanjaved/Desktop/Drive -D - Aashan/Research Assistant/papers/paper3-tsfm-uncertainty/experiments/rerun-2026-09/output/fig_multimodel.png
+JSON -> /Users/aashanjaved/Desktop/Drive -D - Aashan/Research Assistant/papers/paper3-tsfm-uncertainty/experiments/rerun-2026-09/multimodel_diagnosis_results_seed0.json
+===== SEED 1 =====
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+device=mps  true 90% interval  datasets=['m4_hourly', 'tourism_monthly', 'm4_weekly']  SEED=1
+  m4_hourly: 100 series H=48 season=24
+  tourism_monthly: 100 series H=24 season=12
+  m4_weekly: 100 series H=13 season=1
+  (chronos-2 unavailable: ImportError)
+  (moirai-2 unavailable: ModuleNotFoundError)
+
+chronos-sampling: overall 69.0%  | b1:82% b2:79% b3:67% b4:66% b5:50%  | collapse +32.2pts
+
+seasonal-naive: overall 75.1%  | b1:82% b2:80% b3:79% b4:78% b5:57%  | collapse +24.3pts
+
+figure -> /Users/aashanjaved/Desktop/Drive -D - Aashan/Research Assistant/papers/paper3-tsfm-uncertainty/experiments/rerun-2026-09/output/fig_multimodel.png
+JSON -> /Users/aashanjaved/Desktop/Drive -D - Aashan/Research Assistant/papers/paper3-tsfm-uncertainty/experiments/rerun-2026-09/multimodel_diagnosis_results_seed1.json
+===== SEED 2 =====
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+device=mps  true 90% interval  datasets=['m4_hourly', 'tourism_monthly', 'm4_weekly']  SEED=2
+  m4_hourly: 100 series H=48 season=24
+  tourism_monthly: 100 series H=24 season=12
+  m4_weekly: 100 series H=13 season=1
+  (chronos-2 unavailable: ImportError)
+  (moirai-2 unavailable: ModuleNotFoundError)
+
+chronos-sampling: overall 69.1%  | b1:84% b2:79% b3:67% b4:66% b5:50%  | collapse +33.7pts
+
+seasonal-naive: overall 75.1%  | b1:82% b2:80% b3:79% b4:78% b5:57%  | collapse +24.3pts
+
+figure -> /Users/aashanjaved/Desktop/Drive -D - Aashan/Research Assistant/papers/paper3-tsfm-uncertainty/experiments/rerun-2026-09/output/fig_multimodel.png
+JSON -> /Users/aashanjaved/Desktop/Drive -D - Aashan/Research Assistant/papers/paper3-tsfm-uncertainty/experiments/rerun-2026-09/multimodel_diagnosis_results_seed2.json

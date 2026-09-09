@@ -1,0 +1,71 @@
+{
+  "script": "leakage_axis.py",
+  "seed": 2,
+  "model": "amazon/chronos-t5-small",
+  "nominal": 0.9,
+  "num_samples": 20,
+  "max_series_per_dataset": 50,
+  "maxctx": 300,
+  "leaking_datasets": [
+    "m4_hourly",
+    "m4_daily",
+    "pedestrian_counts",
+    "kdd_cup_2018_without_missing"
+  ],
+  "non_leaking_datasets": [
+    "traffic",
+    "tourism_monthly",
+    "tourism_quarterly",
+    "exchange_rate",
+    "m4_quarterly"
+  ],
+  "shift_median_threshold": 0.2691410779953003,
+  "cuts": {
+    "all_series": {
+      "leaking": {
+        "coverage_pct": 71.52678571428572,
+        "scaled_width": 0.7547927485778928,
+        "sMAE": 0.26729049478657546,
+        "n": 200
+      },
+      "non_leaking": {
+        "coverage_pct": 70.07638888888887,
+        "scaled_width": 0.8526624847824374,
+        "sMAE": 0.3373613379333013,
+        "n": 240
+      },
+      "delta_coverage_pts_leaking_minus_nonleaking": 1.4503968253968509
+    },
+    "low_shift": {
+      "leaking": {
+        "coverage_pct": 73.23232323232322,
+        "scaled_width": 0.5443964088617852,
+        "sMAE": 0.1615584004585716,
+        "n": 132
+      },
+      "non_leaking": {
+        "coverage_pct": 77.28219696969695,
+        "scaled_width": 0.4988957399671728,
+        "sMAE": 0.15727056058610536,
+        "n": 88
+      },
+      "delta_coverage_pts_leaking_minus_nonleaking": -4.04987373737373
+    },
+    "hourly_low_shift": {
+      "leaking": {
+        "coverage_pct": 69.75945017182131,
+        "scaled_width": 0.5447267310060177,
+        "sMAE": 0.1697585978305217,
+        "n": 97
+      },
+      "non_leaking": {
+        "coverage_pct": 82.6388888888889,
+        "scaled_width": 0.5195695892390277,
+        "sMAE": 0.16115182374293605,
+        "n": 18
+      },
+      "delta_coverage_pts_leaking_minus_nonleaking": -12.879438717067586
+    }
+  },
+  "note": "STOCHASTIC: chronos-t5 sampling with num_samples=20 and no seed in the original run, so those numbers are not exactly reproducible. Leaking/non-leaking labels are Chronos Table 3 Benchmark I vs II; the comparison is confounded by domain and frequency by construction."
+}

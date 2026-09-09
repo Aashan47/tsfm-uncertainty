@@ -10,7 +10,7 @@ Models (registry; each returns quantile forecasts [B,H,Q] frozen zero-shot):
 Common protocol: contexts=y[:-H], targets=y[-H:]; scale-free shift score; coverage per
 shift quintile at nominal 90%. Laptop/MPS, public data, $0 API.
 """
-import os, warnings
+import os, json, warnings
 os.environ.setdefault("PYTORCH_ENABLE_MPS_FALLBACK", "1")
 warnings.filterwarnings("ignore")
 import numpy as np, torch
@@ -23,6 +23,31 @@ MAX_SERIES, N_BINS, NOMINAL = 100, 5, 0.90
 LEVELS = [0.05, 0.5, 0.95]           # true 90% interval
 SEASON = {"H": 24, "D": 7, "W": 1, "M": 12, "Q": 4, "Y": 1}
 OUT = os.path.join(os.path.dirname(__file__), "output"); os.makedirs(OUT, exist_ok=True)
+# The original script set NO seed, so its published numbers came from an unseeded
+# sampling run and are not exactly reproducible. SEED is added here for provenance
+# only; run several seeds to see the spread. Nothing else about the run changed.
+SEED = int(os.environ.get("SEED", "0"))
+# Monte Carlo budget for the sampling model. The published run used 50, whose empirical
+# [q05,q95] covers only 86.8% under perfect calibration. Raise it to make the nominal
+# 90% line meaningful.
+NSAMP = int(os.environ.get("NSAMP", "50"))
+
+SAMPLE_CHUNK = int(os.environ.get("SAMPLE_CHUNK", "50"))
+
+
+def _sample_in_chunks(predict_fn, chunk, H, nsamp):
+    """Draw nsamp trajectories in SAMPLE_CHUNK-sized passes. Concatenating independent draws
+    from the same predictive distribution is distributionally identical to one large draw, and
+    keeps peak Metal memory flat (batch 16 x 500 OOMs on an M5 Pro)."""
+    import numpy as _np
+    parts, got = [], 0
+    while got < nsamp:
+        k = min(SAMPLE_CHUNK, nsamp - got)
+        out = predict_fn(chunk, prediction_length=H, num_samples=k).cpu().numpy()  # [b,k,H]
+        parts.append(out); got += k
+        del out
+    return _np.concatenate(parts, axis=1) if len(parts) > 1 else parts[0]
+
 
 
 def collect(name):
@@ -49,7 +74,7 @@ def load_models():
         outs = []
         for i in range(0, len(ctx), batch):
             chunk = [torch.tensor(c[-maxctx:]) for c in ctx[i:i+batch]]
-            f = cs.predict(chunk, prediction_length=H, num_samples=50).cpu().numpy()  # [b,S,H]
+            f = _sample_in_chunks(cs.predict, chunk, H, NSAMP)  # [b,S,H]
             outs.append(np.stack([np.quantile(f, q, axis=1) for q in levels], axis=-1))
             del f
         return np.concatenate(outs, axis=0)  # [B,H,Q]
@@ -67,7 +92,12 @@ def load_models():
     reg["seasonal-naive"] = seasonal_naive
 
     # optional: Chronos-2 (if upgraded package exposes it)
+    # NOTE: the July run happened on Python 3.9, where this import no-op'd, so Chronos-2 was NOT
+    # part of the experiment the paper reports. Under Python 3.13 it DOES load, which would silently
+    # add an arm. Default it off so this rerun reproduces the published run; WITH_CHRONOS2=1 opts in.
     try:
+        if os.environ.get("WITH_CHRONOS2", "0") != "1":
+            raise ImportError("chronos-2 disabled by default; set WITH_CHRONOS2=1 to include it")
         from chronos import Chronos2Pipeline  # noqa
         c2 = Chronos2Pipeline.from_pretrained("amazon/chronos-2", device_map=DEVICE)
         def chronos2(ctx, H, levels):
@@ -76,7 +106,7 @@ def load_models():
         reg["chronos-2"] = chronos2
         print("  + chronos-2 loaded")
     except Exception as e:
-        print(f"  (chronos-2 unavailable: {type(e).__name__})")
+        print(f"  (chronos-2 present in this environment but DISABLED by default; set WITH_CHRONOS2=1 to include it. {type(e).__name__})")
 
     # optional: Moirai-2
     try:
@@ -95,7 +125,8 @@ def coverage_by_shift(qf, tgt, shift, edges, lo_i=0, hi_i=2):
 
 
 def main():
-    print(f"device={DEVICE}  true {NOMINAL:.0%} interval  datasets={DATASETS}")
+    torch.manual_seed(SEED); np.random.seed(SEED)
+    print(f"device={DEVICE}  true {NOMINAL:.0%} interval  datasets={DATASETS}  SEED={SEED}")
     packs = [collect(n) for n in DATASETS]
     for p in packs: print(f"  {p['name']}: {len(p['ctx'])} series H={p['H']} season={p['season']}")
     reg = load_models()
@@ -104,6 +135,22 @@ def main():
     mids = [allshift[(np.digitize(allshift, edges[1:-1]) == k)].mean() for k in range(N_BINS)]
 
     results = {}
+    jrows = {}
+    dst = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                       f"multimodel_diagnosis_results_seed{SEED}_n{NSAMP}.json")
+
+    def dump():
+        out = dict(script="multimodel_diagnosis.py", seed=SEED, nominal=NOMINAL,
+                   datasets=DATASETS, max_series_per_dataset=MAX_SERIES, n_bins=N_BINS,
+                   num_samples=NSAMP, quantile_levels=LEVELS,
+                   with_chronos2=os.environ.get("WITH_CHRONOS2", "0") == "1",
+                   shift_bin_edges=[float(x) for x in edges], models=jrows,
+                   note=("STOCHASTIC: chronos-sampling draws 50 sample trajectories. The original "
+                         "run set no seed, so its numbers are not exactly reproducible. "
+                         "seasonal-naive is deterministic."))
+        with open(dst, "w") as fh:
+            json.dump(out, fh, indent=2)
+
     for mname, fn in reg.items():
         scovs, bins = [], []
         for p in packs:
@@ -117,6 +164,12 @@ def main():
         print(f"\n{mname}: overall {sc.mean()*100:.1f}%  | " +
               " ".join(f"b{k+1}:{binc[k]:.0f}%" for k in range(N_BINS)) +
               f"  | collapse {binc[0]-binc[-1]:+.1f}pts")
+        jrows[mname] = dict(overall_coverage_pct=float(sc.mean()*100),
+                            coverage_pct_by_shift_bin=[float(x) for x in binc],
+                            n_per_shift_bin=[int((bi == k).sum()) for k in range(N_BINS)],
+                            n_series=int(len(sc)),
+                            collapse_pts=float(binc[0]-binc[-1]))
+        dump()
 
     # figure: coverage vs shift, one line per model, at true 90%
     fig, ax = plt.subplots(figsize=(6.8, 4.3))
@@ -124,10 +177,15 @@ def main():
     for mname, binc in results.items():
         ax.plot(mids, binc, "o-", lw=2, label=mname)
     ax.set(xlabel="distribution shift  |Δmean|/σ(context)", ylabel="empirical coverage (%)",
-           title="Coverage collapse under shift is TSFM-wide (true 90%)", ylim=(30, 100))
+           title=f"Frozen Chronos-T5 (sampling) vs seasonal-naive under shift\n"
+                 f"(nominal 90%, {NSAMP} sample trajectories)",
+           ylim=(30, 100))
     ax.legend(fontsize=8); fig.tight_layout()
     p = os.path.join(OUT, "fig_multimodel.png"); fig.savefig(p, dpi=150, bbox_inches="tight")
     print(f"\nfigure -> {p}")
+
+    dump()
+    print(f"JSON -> {dst}")
 
 
 if __name__ == "__main__":

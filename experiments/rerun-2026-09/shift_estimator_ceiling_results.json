@@ -1,0 +1,54 @@
+{
+  "script": "shift_estimator_ceiling.py",
+  "seed": 7,
+  "reps": 400000,
+  "quantile_levels": [
+    0.05,
+    0.95
+  ],
+  "nominal_pct": 89.99999999999999,
+  "rows": [
+    {
+      "num_samples": 20,
+      "expected_coverage_pct": 81.65675,
+      "shortfall_pts": 8.343249999999983
+    },
+    {
+      "num_samples": 50,
+      "expected_coverage_pct": 86.71225,
+      "shortfall_pts": 3.2877499999999884
+    },
+    {
+      "num_samples": 100,
+      "expected_coverage_pct": 88.28,
+      "shortfall_pts": 1.7199999999999847
+    },
+    {
+      "num_samples": 200,
+      "expected_coverage_pct": 88.981,
+      "shortfall_pts": 1.0189999999999912
+    },
+    {
+      "num_samples": 300,
+      "expected_coverage_pct": 89.47500000000001,
+      "shortfall_pts": 0.5249999999999773
+    },
+    {
+      "num_samples": 500,
+      "expected_coverage_pct": 89.52075,
+      "shortfall_pts": 0.4792499999999791
+    },
+    {
+      "num_samples": 1000,
+      "expected_coverage_pct": 89.7965,
+      "shortfall_pts": 0.20349999999999113
+    }
+  ],
+  "quantile_interpolation": "linear (numpy default)",
+  "published_budgets": {
+    "leakage_axis.py": 20,
+    "multimodel_diagnosis.py": 50
+  },
+  "budget_used_in_paper": 500,
+  "note": "Distribution-free in the relevant sense: the inward bias of sample quantiles at small N is a property of the estimator, not of the normal law used here. The paper reports all Chronos-T5 results at N=500."
+}

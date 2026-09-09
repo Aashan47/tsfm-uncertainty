@@ -1,0 +1,68 @@
+{
+  "script": "multimodel_diagnosis.py",
+  "seed": 0,
+  "nominal": 0.9,
+  "datasets": [
+    "m4_hourly",
+    "tourism_monthly",
+    "m4_weekly"
+  ],
+  "max_series_per_dataset": 100,
+  "n_bins": 5,
+  "num_samples": 50,
+  "quantile_levels": [
+    0.05,
+    0.5,
+    0.95
+  ],
+  "with_chronos2": false,
+  "shift_bin_edges": [
+    0.0004122329119127244,
+    0.07618774771690369,
+    0.16974087953567507,
+    0.3271994531154635,
+    0.5625174880027771,
+    3.2746567736135255
+  ],
+  "models": {
+    "chronos-sampling": {
+      "overall_coverage_pct": 68.47222222222221,
+      "coverage_pct_by_shift_bin": [
+        83.2051282051282,
+        76.98450854700855,
+        66.73076923076923,
+        66.94444444444444,
+        48.49626068376068
+      ],
+      "n_per_shift_bin": [
+        60,
+        60,
+        60,
+        60,
+        60
+      ],
+      "n_series": 300,
+      "collapse_pts": 34.70886752136752
+    },
+    "seasonal-naive": {
+      "overall_coverage_pct": 75.12820512820512,
+      "coverage_pct_by_shift_bin": [
+        81.55715811965813,
+        79.54861111111113,
+        78.80074786324786,
+        78.45352564102564,
+        57.2809829059829
+      ],
+      "n_per_shift_bin": [
+        60,
+        60,
+        60,
+        60,
+        60
+      ],
+      "n_series": 300,
+      "collapse_pts": 24.276175213675224
+    }
+  },
+  "note": "STOCHASTIC: chronos-sampling draws 50 sample trajectories. The original run set no seed, so its numbers are not exactly reproducible. seasonal-naive is deterministic."
+}

@@ -1,0 +1,39 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+device=mps model=amazon/chronos-bolt-small nominal=80%
+
+  m4_hourly: n=414 H=48 coverage=81.3%
+  m4_daily: n=600 H=14 coverage=79.2%
+  tourism_monthly: n=366 H=24 coverage=78.6%
+  m4_weekly: n=359 H=13 coverage=86.4%
+
+pooled n = 1739   pooled coverage = 81.1%
+
+RAW shift quintiles (should match the paper):
+   86.0   82.8   82.7   82.0   71.7
+
+(a) dataset composition of each bin (%):
+  m4_hourly           34.8   37.1   17.3   21.0    8.9
+  m4_daily            35.9   32.5   39.2   31.9   33.0
+  tourism_monthly      7.2   12.1   24.5   28.7   32.8
+  m4_weekly           22.1   18.4   19.0   18.4   25.3
+
+  dataset-demeaned quintiles (composition removed):
+   85.6   82.6   83.0   82.3   71.7
+  raw drop q1->q5 14.3 pts   demeaned drop 13.8 pts   -> composition explains 0.5 pts
+
+  WITHIN-dataset quintile cut (own bins, own series):
+  m4_hourly           80.6   84.6   86.3   79.8   75.2   q5-q1   -5.4
+  m4_daily            89.0   77.4   83.1   80.6   66.0   q5-q1  -23.0
+  tourism_monthly     79.3   81.1   85.1   75.9   71.6   q5-q1   -7.7
+  m4_weekly           90.4   89.5   89.8   82.9   79.5   q5-q1  -10.9
+
+(b) binning on sigma(context) ALONE (within-dataset normalized):
+   80.3   79.4   82.1   83.5   80.0   spread 4.1 pts
+  Spearman(shift score, normalized sigma) = -0.061 (p=0.0115)
+
+  denominator-free score |dmean|/|mean(context)|:
+   84.4   84.9   78.9   80.8   76.2   top bin 3.8 pts below nominal
+
+  mean forecast horizon H per bin:  26.3   27.6   22.1   23.8   20.1
+
+JSON -> /Users/aashanjaved/Desktop/Drive -D - Aashan/Research Assistant/papers/paper3-tsfm-uncertainty/experiments/rerun-2026-09/shift_confound_checks_results.json

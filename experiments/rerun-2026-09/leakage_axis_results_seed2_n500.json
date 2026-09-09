@@ -1,0 +1,71 @@
+{
+  "script": "leakage_axis.py",
+  "seed": 2,
+  "model": "amazon/chronos-t5-small",
+  "nominal": 0.9,
+  "num_samples": 500,
+  "max_series_per_dataset": 50,
+  "maxctx": 300,
+  "leaking_datasets": [
+    "m4_hourly",
+    "m4_daily",
+    "pedestrian_counts",
+    "kdd_cup_2018_without_missing"
+  ],
+  "non_leaking_datasets": [
+    "traffic",
+    "tourism_monthly",
+    "tourism_quarterly",
+    "exchange_rate",
+    "m4_quarterly"
+  ],
+  "shift_median_threshold": 0.2691410779953003,
+  "cuts": {
+    "all_series": {
+      "leaking": {
+        "coverage_pct": 76.73214285714286,
+        "scaled_width": 0.8235467273183167,
+        "sMAE": 0.2629736503493041,
+        "n": 200
+      },
+      "non_leaking": {
+        "coverage_pct": 79.34027777777779,
+        "scaled_width": 1.0184919914541146,
+        "sMAE": 0.33389048972167074,
+        "n": 240
+      },
+      "delta_coverage_pts_leaking_minus_nonleaking": -2.6081349206349245
+    },
+    "low_shift": {
+      "leaking": {
+        "coverage_pct": 78.25351731601732,
+        "scaled_width": 0.5970833316501795,
+        "sMAE": 0.1564481291835281,
+        "n": 132
+      },
+      "non_leaking": {
+        "coverage_pct": 87.16856060606062,
+        "scaled_width": 0.562972062013366,
+        "sMAE": 0.14807844123887745,
+        "n": 88
+      },
+      "delta_coverage_pts_leaking_minus_nonleaking": -8.9150432900433
+    },
+    "hourly_low_shift": {
+      "leaking": {
+        "coverage_pct": 74.6778350515464,
+        "scaled_width": 0.6072895559530282,
+        "sMAE": 0.16709377975731166,
+        "n": 97
+      },
+      "non_leaking": {
+        "coverage_pct": 90.04629629629629,
+        "scaled_width": 0.579783791055282,
+        "sMAE": 0.13754465733654797,
+        "n": 18
+      },
+      "delta_coverage_pts_leaking_minus_nonleaking": -15.368461244749895
+    }
+  },
+  "note": "Rerun at num_samples=500. The published run used a much smaller budget (20 for leakage, 50 for multimodel), whose empirical [q05,q95] cannot attain 90% even under perfect calibration; see shift_estimator_ceiling.py. Sampling is seeded here; the original runs set no seed."
+}

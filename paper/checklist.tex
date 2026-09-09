@@ -1,0 +1,73 @@
+% NeurIPS Paper Checklist, filled for Paper 3 (frozen-TSFM uncertainty).
+% Included in case the venue requires it; the venue page states no checklist policy.
+% If FMTS does not require a checklist, delete the \input{checklist.tex} line in main.tex.
+
+\section*{NeurIPS Paper Checklist}
+
+\begin{enumerate}
+
+\item {\bf Claims} \\
+Answer: \answerYes{} \\
+Justification: The abstract and introduction state exactly what the paper shows: the native interval of frozen Chronos-Bolt holds to within a few points across most of the shift range and then fails in the most-shifted fifth of series, which is the only difference the paper treats as load-bearing; under-coverage under shift also appears for a second Chronos variant, which shares a backbone with the first and fails in a differently shaped way (a graded decline rather than a top-quintile cliff), so the evidence is within one model family and not TSFM-wide; and online conformal, with all calibration feedback lagged by the forecast horizon to remove a lookahead, lifts the most-drifted blocks from 59.4\% to 66.6\% against an 80\% target, a paired +4.8 points [+2.5, +7.6] over the trailing-window control, clustered on underlying series rather than on GluonTS test entries, whose Bonferroni-adjusted interval over that experiment's declared family of 28 paired intervals is [+1.3, +9.8]; that bin's 55 clusters are 53 m4\_hourly and 2 exchange\_rate which disagree in sign, so the paper states it as an m4\_hourly result, while losing 4.5 and 2.8 points in the two calmest bins and running wider than the native interval in every bin, so it buys one bin with width rather than redistributing coverage; an unlagged implementation reports 79.2\%, so the lookahead alone is worth 12.5 points. Each claim is backed by the experiments in Sections~2--4.
+
+\item {\bf Limitations} \\
+Answer: \answerYes{} \\
+Justification: Section~5 and the appendices state the limits: the shift diagnosis, the conformal-fix table and the online arms carry intervals (the last two by paired bootstrap against native, clustered on underlying series for the online arms), while the multimodel panel (n=60 per bin) carries none and its seed ranges bound Monte Carlo noise only; the multimodel per-quintile figures are seed-2 point estimates and only the overall and high-shift figures are ranges; the sampling model uses 500 trajectories, a budget chosen because a smaller one cannot attain the nominal level even under perfect calibration, leaving an achievable ceiling of 89.5 per cent rather than 90; the negative result is a POOLED one covering eight fixed-rule wrappers across the two experiments, five static and three sequential, and the paper reports that the pooled null in the failing bin is an average of opposite-signed per-dataset effects that individually clear correction, including a localized weighted conformal, a persistence-keyed scheme that runs no model, and a fixed-weight nonexchangeable scheme, and does not cover ACI, whose feedback loop does move the drifted bin detectably against a trailing-window control, though not against native after correction, and which is reported separately; the evidence spans two Chronos variants sharing a backbone and one vendor, so ``TSFM-wide'' is not established; a third Chronos variant loads in our environment and was not run, but it shares that vendor and so would not supply the independently pretrained model a class-level claim needs; the collapse is not uniform across datasets and its top-quintile-only shape does not survive a denominator-free proxy; the pooled null in the failing bin is itself an average over datasets whose effects run in opposite directions and individually clear correction, which the paper reports as a result rather than a caveat; the seasonal-naive comparison is coverage only and that baseline is calibrated on the target series' own residuals; and three of the four diagnosis datasets (m4\_hourly, m4\_daily, m4\_weekly), 79 per cent of the pooled series, are in Chronos's documented in-domain benchmark, so the models are zero-shot in the sense of no fine-tuning rather than unseen data.
+
+\item {\bf Theory assumptions and proofs} \\
+Answer: \answerNA{} \\
+Justification: The paper is empirical and makes no new theoretical claim; the conformal guarantees it relies on are cited from prior work.
+
+\item {\bf Experimental result reproducibility} \\
+Answer: \answerYes{} \\
+Justification: Section~1 (Setup) gives the models, datasets, shift score and metrics, and Section~3 the conformal calibration split. All data are public and every step is laptop-reproducible.
+
+\item {\bf Open access to data and code} \\
+Answer: \answerNo{} \\
+Justification: All datasets are public (GluonTS), and every experiment reported here has an archived script, a captured run log and a results JSON. But the public code deposit predates these reruns and does not yet contain the code that produced any number in this paper, so we answer No rather than Yes; it will be updated at camera-ready and the link is withheld here for double-blind review.
+
+\item {\bf Experimental setting/details} \\
+Answer: \answerYes{} \\
+Justification: Section~1 (Setup) defines the models, data and shift score; Section~2 the quintile binning; Sections~3--4 the calibration split, target coverage and multi-step horizon. The ACI step size is given in Section~4; the remaining constants are stated in Section~4 and the appendices.
+
+\item {\bf Experiment statistical significance} \\
+Answer: \answerYes{} \\
+Justification: The headline shift experiment reports per-bin sample sizes, bootstrap 95\% confidence intervals (2,000 resamples of series within each bin), a weighted trend test across the lower quintiles, and a five-draw subsample check, the conformal-fix table carries per-bin n and bootstrap CIs for every cell, and because all schemes wrap the same forecasts on the same series we also report paired bootstraps of the per-series difference against native; the online arms use a paired bootstrap clustered on the 55 contributing underlying series, not on the 57 GluonTS test entries they arrive as, since rolling windows of one series are not independent units and origins overlap in 11 of 12 steps. Section~5 and Appendix~D state which results carry intervals and which do not, and which are sampling-based and therefore reported as ranges over three seeds at 500 draws (the multimodel comparison); Appendix~C also states the power of each bound, including that the sequential family has no positive control.
+
+\item {\bf Experiments compute resources} \\
+Answer: \answerYes{} \\
+Justification: The experiments run on a single laptop (Apple MPS) with no API keys and no training: every model is frozen and used zero-shot. Each experiment completes in minutes at this scale.
+
+\item {\bf Code of ethics} \\
+Answer: \answerYes{} \\
+Justification: The research conforms to the NeurIPS Code of Ethics; it uses only public benchmark data, involves no human subjects, and presents no foreseeable harm.
+
+\item {\bf Broader impacts} \\
+Answer: \answerYes{} \\
+Justification: The work improves the reliability of uncertainty estimates for time-series foundation models, supporting safer downstream deployment; it introduces no new generative or dual-use capability.
+
+\item {\bf Safeguards} \\
+Answer: \answerNA{} \\
+Justification: The paper releases no high-risk model or dataset (no scraped data, no generative model, no pretrained weights); it studies existing public models and data.
+
+\item {\bf Licenses for existing assets} \\
+Answer: \answerYes{} \\
+Justification: All datasets and pretrained foundation models used are public, cited, and used within their stated licenses/terms.
+
+\item {\bf New assets} \\
+Answer: \answerNA{} \\
+Justification: The paper introduces no new dataset or pretrained model; it releases only analysis code and result logs, with documentation; no model weights or new dataset.
+
+\item {\bf Crowdsourcing and research with human subjects} \\
+Answer: \answerNA{} \\
+Justification: No crowdsourcing and no human subjects are involved.
+
+\item {\bf Institutional review board (IRB) approvals} \\
+Answer: \answerNA{} \\
+Justification: No human-subjects research, so no IRB approval is required.
+
+\item {\bf Declaration of LLM usage} \\
+Answer: \answerNA{} \\
+Justification: LLMs are not a component of the core method and the contribution does not involve LLMs; editorial writing assistance does not require declaration under NeurIPS policy.
+
+\end{enumerate}

@@ -1,0 +1,120 @@
+===== SEED 0 =====
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+device=mps model=chronos-t5-small (sampling) true 90% SEED=0
+LEAKING(Benchmark I)=['m4_hourly', 'm4_daily', 'pedestrian_counts', 'kdd_cup_2018_without_missing']
+NONLEAKING(Benchmark II)=['traffic', 'tourism_monthly', 'tourism_quarterly', 'exchange_rate', 'm4_quarterly']
+
+  [leaking]
+    m4_hourly (H): 50 series  cov=71.6%  sMAE=0.251
+    m4_daily (D): 50 series  cov=71.7%  sMAE=0.298
+    pedestrian_counts (H): 50 series  cov=51.8%  sMAE=0.084
+    kdd_cup_2018_without_missing (H): 50 series  cov=78.7%  sMAE=0.455
+  [non-leaking]
+    traffic (H): 50 series  cov=80.4%  sMAE=0.144
+    tourism_monthly (M): 50 series  cov=53.4%  sMAE=0.520
+    tourism_quarterly (Q): 50 series  cov=62.3%  sMAE=0.430
+    exchange_rate (1): 40 series  cov=79.0%  sMAE=0.089
+    m4_quarterly (Q): 50 series  cov=83.0%  sMAE=0.454
+
+shift median = 0.269
+
+--- ALL series ---
+       LEAKING  n= 200  cov= 68.4%  sWidth=0.708  sMAE=0.272
+   NON-LEAKING  n= 240  cov= 71.3%  sWidth=0.892  sMAE=0.337
+
+--- LOW-SHIFT subset (shift controlled) ---
+       LEAKING  n= 132  cov= 70.4%  sWidth=0.516  sMAE=0.163
+   NON-LEAKING  n=  88  cov= 79.3%  sWidth=0.496  sMAE=0.149
+
+--- HOURLY-only, LOW-SHIFT (frequency matched) ---
+       LEAKING  n=  97  cov= 67.5%  sWidth=0.522  sMAE=0.175
+   NON-LEAKING  n=  18  cov= 82.6%  sWidth=0.494  sMAE=0.143
+
+=== leakage effect (low-shift) ===
+  Δcoverage (leaking - non-leaking) = -8.9 pts
+  accuracy: leaking is LESS accurate (ΔsMAE=-0.014)  [sanity: leakage should LOWER error]
+  freq-matched (hourly) Δcoverage = -15.1 pts
+
+figure -> /Users/aashanjaved/Desktop/Drive -D - Aashan/Research Assistant/papers/paper3-tsfm-uncertainty/experiments/rerun-2026-09/output/fig_leakage.png
+JSON -> /Users/aashanjaved/Desktop/Drive -D - Aashan/Research Assistant/papers/paper3-tsfm-uncertainty/experiments/rerun-2026-09/leakage_axis_results_seed0.json
+===== SEED 1 =====
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+device=mps model=chronos-t5-small (sampling) true 90% SEED=1
+LEAKING(Benchmark I)=['m4_hourly', 'm4_daily', 'pedestrian_counts', 'kdd_cup_2018_without_missing']
+NONLEAKING(Benchmark II)=['traffic', 'tourism_monthly', 'tourism_quarterly', 'exchange_rate', 'm4_quarterly']
+
+  [leaking]
+    m4_hourly (H): 50 series  cov=71.8%  sMAE=0.247
+    m4_daily (D): 50 series  cov=78.3%  sMAE=0.296
+    pedestrian_counts (H): 50 series  cov=53.0%  sMAE=0.082
+    kdd_cup_2018_without_missing (H): 50 series  cov=77.8%  sMAE=0.448
+  [non-leaking]
+    traffic (H): 50 series  cov=81.6%  sMAE=0.147
+    tourism_monthly (M): 50 series  cov=52.7%  sMAE=0.523
+    tourism_quarterly (Q): 50 series  cov=62.3%  sMAE=0.445
+    exchange_rate (1): 40 series  cov=78.1%  sMAE=0.092
+    m4_quarterly (Q): 50 series  cov=79.0%  sMAE=0.466
+
+shift median = 0.269
+
+--- ALL series ---
+       LEAKING  n= 200  cov= 70.2%  sWidth=0.711  sMAE=0.268
+   NON-LEAKING  n= 240  cov= 70.4%  sWidth=0.861  sMAE=0.345
+
+--- LOW-SHIFT subset (shift controlled) ---
+       LEAKING  n= 132  cov= 73.1%  sWidth=0.511  sMAE=0.161
+   NON-LEAKING  n=  88  cov= 78.2%  sWidth=0.474  sMAE=0.154
+
+--- HOURLY-only, LOW-SHIFT (frequency matched) ---
+       LEAKING  n=  97  cov= 68.2%  sWidth=0.532  sMAE=0.173
+   NON-LEAKING  n=  18  cov= 82.4%  sWidth=0.501  sMAE=0.148
+
+=== leakage effect (low-shift) ===
+  Δcoverage (leaking - non-leaking) = -5.1 pts
+  accuracy: leaking is LESS accurate (ΔsMAE=-0.006)  [sanity: leakage should LOWER error]
+  freq-matched (hourly) Δcoverage = -14.2 pts
+
+figure -> /Users/aashanjaved/Desktop/Drive -D - Aashan/Research Assistant/papers/paper3-tsfm-uncertainty/experiments/rerun-2026-09/output/fig_leakage.png
+JSON -> /Users/aashanjaved/Desktop/Drive -D - Aashan/Research Assistant/papers/paper3-tsfm-uncertainty/experiments/rerun-2026-09/leakage_axis_results_seed1.json
+===== SEED 2 =====
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+device=mps model=chronos-t5-small (sampling) true 90% SEED=2
+LEAKING(Benchmark I)=['m4_hourly', 'm4_daily', 'pedestrian_counts', 'kdd_cup_2018_without_missing']
+NONLEAKING(Benchmark II)=['traffic', 'tourism_monthly', 'tourism_quarterly', 'exchange_rate', 'm4_quarterly']
+
+  [leaking]
+    m4_hourly (H): 50 series  cov=76.3%  sMAE=0.237
+    m4_daily (D): 50 series  cov=73.9%  sMAE=0.305
+    pedestrian_counts (H): 50 series  cov=53.7%  sMAE=0.083
+    kdd_cup_2018_without_missing (H): 50 series  cov=82.3%  sMAE=0.443
+  [non-leaking]
+    traffic (H): 50 series  cov=81.1%  sMAE=0.148
+    tourism_monthly (M): 50 series  cov=52.6%  sMAE=0.523
+    tourism_quarterly (Q): 50 series  cov=63.0%  sMAE=0.435
+    exchange_rate (1): 40 series  cov=74.0%  sMAE=0.095
+    m4_quarterly (Q): 50 series  cov=80.5%  sMAE=0.437
+
+shift median = 0.269
+
+--- ALL series ---
+       LEAKING  n= 200  cov= 71.5%  sWidth=0.755  sMAE=0.267
+   NON-LEAKING  n= 240  cov= 70.1%  sWidth=0.853  sMAE=0.337
+
+--- LOW-SHIFT subset (shift controlled) ---
+       LEAKING  n= 132  cov= 73.2%  sWidth=0.544  sMAE=0.162
+   NON-LEAKING  n=  88  cov= 77.3%  sWidth=0.499  sMAE=0.157
+
+--- HOURLY-only, LOW-SHIFT (frequency matched) ---
+       LEAKING  n=  97  cov= 69.8%  sWidth=0.545  sMAE=0.170
+   NON-LEAKING  n=  18  cov= 82.6%  sWidth=0.520  sMAE=0.161
+
+=== leakage effect (low-shift) ===
+  Δcoverage (leaking - non-leaking) = -4.0 pts
+  accuracy: leaking is LESS accurate (ΔsMAE=-0.004)  [sanity: leakage should LOWER error]
+  freq-matched (hourly) Δcoverage = -12.9 pts
+
+figure -> /Users/aashanjaved/Desktop/Drive -D - Aashan/Research Assistant/papers/paper3-tsfm-uncertainty/experiments/rerun-2026-09/output/fig_leakage.png
+JSON -> /Users/aashanjaved/Desktop/Drive -D - Aashan/Research Assistant/papers/paper3-tsfm-uncertainty/experiments/rerun-2026-09/leakage_axis_results_seed2.json

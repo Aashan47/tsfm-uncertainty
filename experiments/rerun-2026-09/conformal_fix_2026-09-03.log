@@ -1,0 +1,20 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+device=mps  model=amazon/chronos-bolt-small  native 80% interval
+
+Loading weights:   0%|          | 0/143 [00:00<?, ?it/s]Loading weights: 100%|██████████| 143/143 [00:00<00:00, 42646.86it/s]
+pooled test series across 4 datasets. Target coverage 80%.
+
+shift bin |         native |     global-CQR | normalized-CQR |   adaptive-CQR |   mondrian-CQR
+----------------------------------------------------------------------------------------------
+        1 |          88.0% |          84.7% |          85.9% |          83.6% |          84.8%
+        2 |          84.0% |          82.3% |          83.1% |          79.8% |          80.2%
+        3 |          82.9% |          80.9% |          81.3% |          81.6% |          76.9%
+        4 |          82.7% |          81.7% |          81.0% |          82.3% |          76.8%
+        5 |          71.4% |          71.6% |          70.3% |          72.4% |          79.9%
+----------------------------------------------------------------------------------------------
+  overall |          82.0% |          80.4% |          80.5% |          80.1% |          79.6%
+ width x  |          1.00  |          0.99  |          0.95  |          0.99  |          0.98 
+
+JSON -> /Users/aashanjaved/Desktop/Drive -D - Aashan/Research Assistant/papers/paper3-tsfm-uncertainty/experiments/rerun-2026-09/conformal_fix_results.json
+
+figure -> /Users/aashanjaved/Desktop/Drive -D - Aashan/Research Assistant/papers/paper3-tsfm-uncertainty/experiments/rerun-2026-09/output/fig_conformal_fix.png

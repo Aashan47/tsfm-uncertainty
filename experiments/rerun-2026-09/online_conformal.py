@@ -17,7 +17,7 @@ compare four wrappers, target 80%:
 Nonconformity = CQR score e = max(lo-y, y-hi). Batched across series per rolling step.
 Laptop/MPS, public data, $0 API.
 """
-import os, math, warnings
+import os, math, json, warnings
 os.environ.setdefault("PYTORCH_ENABLE_MPS_FALLBACK", "1")
 warnings.filterwarnings("ignore")
 
@@ -93,7 +93,7 @@ def main():
             ctxs.append(torch.tensor(ctx)); ys.append(float(series[i][t])); act.append(i)
         if not ctxs:
             continue
-        q, _ = pipe.predict_quantiles(context=ctxs, prediction_length=1, quantile_levels=[LO, 0.5, HI])
+        q, _ = pipe.predict_quantiles(inputs=ctxs, prediction_length=1, quantile_levels=[LO, 0.5, HI])
         q = q.cpu().numpy()[:, 0, :]                          # [B,3]
         for b, i in enumerate(act):
             lo, hi, y = float(q[b, 0]), float(q[b, 2]), ys[b]
@@ -147,10 +147,24 @@ def main():
     print(f"{'method':>14} | {'marg cov':>9} | {'|marg-80|':>9} | {'local-dev':>9} | {'width':>7}")
     print("-" * 62)
     base = np.nanmean(wid["native"])
+    jrows = {}
     for m in METHODS:
         c = np.nanmean(cov[m]) * 100
         w = np.nanmean(wid[m]) / base
-        print(f"{m:>14} | {c:8.1f}% | {abs(c-80):8.1f} | {local_dev(cov[m]):8.1f} | {w:6.2f}x")
+        ld = local_dev(cov[m])
+        print(f"{m:>14} | {c:8.1f}% | {abs(c-80):8.1f} | {ld:8.1f} | {w:6.2f}x")
+        jrows[m] = dict(marginal_coverage_pct=float(c), abs_gap_from_target=float(abs(c-80)),
+                        local_deviation=float(ld), width_ratio_vs_native=float(w))
+    out = dict(script="online_conformal.py", model=MODEL, alpha=ALPHA, warmup=WARMUP,
+               eval=EVAL, window=WINDOW, gamma=GAMMA, maxctx=MAXCTX,
+               datasets=["exchange_rate", "m4_hourly"], n_series=int(S),
+               eval_steps_per_series=int(EVAL), local_dev_window=30, methods=jrows,
+               note=("Deterministic: Chronos-Bolt quantile head, 1-step rolling, no sampling, "
+                     "no RNG. local-dev = mean |rolling(30) coverage - 80%| per series."))
+    dst = os.path.join(os.path.dirname(os.path.abspath(__file__)), "online_conformal_results.json")
+    with open(dst, "w") as fh:
+        json.dump(out, fh, indent=2)
+    print(f"\nJSON -> {dst}")
 
     # ---- rolling-coverage figure (sliding window over eval steps, pooled) ----
     def roll_cov(arr, w=30):

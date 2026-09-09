@@ -1,0 +1,1175 @@
+{
+  "script": "conformal_fix.py",
+  "model": "amazon/chronos-bolt-small",
+  "datasets": [
+    "m4_hourly",
+    "m4_daily",
+    "tourism_monthly",
+    "m4_weekly"
+  ],
+  "alpha": 0.2,
+  "n_bins": 5,
+  "max_series_per_dataset": 300,
+  "shift_bin_edges": [
+    0.0,
+    0.05819926932454109,
+    0.12725966870784766,
+    0.27568735480308537,
+    0.5427989006042482,
+    4.425133229302002
+  ],
+  "spearman_predicted_vs_realized_shift": {
+    "rho": 0.672023675016441,
+    "p": 1.7646713769946074e-158
+  },
+  "spearman_persistence_null": {
+    "rho": 0.2515203968891645,
+    "p": 9.035826746705294e-19
+  },
+  "weighted_arm_infinite_radius_rows": 0,
+  "weighted_arm_infinite_radius_detail": {},
+  "n_test_series": 600,
+  "mechanism_by_dataset": {
+    "m4_hourly": {
+      "model_rho": 0.6064365159612884,
+      "null_rho": 0.054944610495672175,
+      "gain": 0.5514919054656162,
+      "n": 300
+    },
+    "m4_daily": {
+      "model_rho": 0.6837853753930598,
+      "null_rho": 0.6628282536472626,
+      "gain": 0.020957121745797225,
+      "n": 300
+    },
+    "tourism_monthly": {
+      "model_rho": 0.38496649962777363,
+      "null_rho": -0.14077845309392328,
+      "gain": 0.5257449527216969,
+      "n": 300
+    },
+    "m4_weekly": {
+      "model_rho": 0.7731139234880388,
+      "null_rho": 0.5688063200702229,
+      "gain": 0.20430760341781584,
+      "n": 300
+    }
+  },
+  "n_per_bin_test": {
+    "native": [
+      117,
+      119,
+      124,
+      131,
+      109
+    ],
+    "global-CQR": [
+      117,
+      119,
+      124,
+      131,
+      109
+    ],
+    "normalized-CQR": [
+      117,
+      119,
+      124,
+      131,
+      109
+    ],
+    "shift-keyed CQR (obs.)": [
+      117,
+      119,
+      124,
+      131,
+      109
+    ],
+    "weighted-CQR (obs., localized)": [
+      117,
+      119,
+      124,
+      131,
+      109
+    ],
+    "persistence-keyed CQR (obs.)": [
+      117,
+      119,
+      124,
+      131,
+      109
+    ],
+    "mondrian-CQR (oracle)": [
+      117,
+      119,
+      124,
+      131,
+      109
+    ]
+  },
+  "coverage_pct_by_bin": {
+    "native": [
+      87.95063554678939,
+      84.01783790439254,
+      82.8584721729883,
+      82.74893045885412,
+      71.42437073629733
+    ],
+    "global-CQR": [
+      84.69482796405873,
+      82.28733801212792,
+      80.9374261491197,
+      81.7314682772698,
+      71.5974392579897
+    ],
+    "normalized-CQR": [
+      85.91387245233399,
+      83.10882045125742,
+      81.27086287368546,
+      80.98838184716047,
+      70.29438451456798
+    ],
+    "shift-keyed CQR (obs.)": [
+      83.92152719075796,
+      79.71188475390156,
+      81.597653019024,
+      81.63132986606269,
+      72.11811506536276
+    ],
+    "weighted-CQR (obs., localized)": [
+      85.13665821358128,
+      81.82138239911347,
+      80.94702676355902,
+      82.00601879036994,
+      72.41657425143663
+    ],
+    "persistence-keyed CQR (obs.)": [
+      85.79294636986945,
+      81.21844891802874,
+      80.00468953089921,
+      81.16314347230377,
+      71.32880498706184
+    ],
+    "mondrian-CQR (oracle)": [
+      84.84647475032091,
+      80.18765198387047,
+      76.92676946709204,
+      76.76928669295081,
+      79.90892899149779
+    ]
+  },
+  "coverage_ci95_by_bin": {
+    "native": [
+      [
+        84.83261619078928,
+        90.80630596255597
+      ],
+      [
+        79.91371548619448,
+        87.57813702404039
+      ],
+      [
+        78.90074810941745,
+        86.53091490163062
+      ],
+      [
+        79.25191101837095,
+        85.85673391494001
+      ],
+      [
+        66.34805991027322,
+        76.23251986927446
+      ]
+    ],
+    "global-CQR": [
+      [
+        81.02758308287153,
+        88.13687736764659
+      ],
+      [
+        77.99688144488566,
+        86.16395115738604
+      ],
+      [
+        76.33499774754814,
+        85.2300547235023
+      ],
+      [
+        77.94475522886782,
+        85.13564997343624
+      ],
+      [
+        66.37020280942299,
+        76.25590722351046
+      ]
+    ],
+    "normalized-CQR": [
+      [
+        82.35658127485051,
+        88.8951015152938
+      ],
+      [
+        79.13367269984917,
+        87.07890848647153
+      ],
+      [
+        76.97251547175942,
+        85.30325940860213
+      ],
+      [
+        77.23955711908955,
+        84.66709221122389
+      ],
+      [
+        65.44704817353899,
+        74.84586084786773
+      ]
+    ],
+    "shift-keyed CQR (obs.)": [
+      [
+        79.90528435239973,
+        87.27589050906361
+      ],
+      [
+        75.40609993997597,
+        84.01231646504758
+      ],
+      [
+        77.33270929339477,
+        85.61755952380952
+      ],
+      [
+        77.7651745519112,
+        85.30110117300003
+      ],
+      [
+        66.9700616661626,
+        77.11432394058542
+      ]
+    ],
+    "weighted-CQR (obs., localized)": [
+      [
+        81.67044316082779,
+        88.23720394633855
+      ],
+      [
+        77.5687149859944,
+        85.69047811432264
+      ],
+      [
+        76.8325403595061,
+        85.28927389814486
+      ],
+      [
+        77.91735697508598,
+        85.80115098006318
+      ],
+      [
+        67.58146192492525,
+        77.27088899250596
+      ]
+    ],
+    "persistence-keyed CQR (obs.)": [
+      [
+        81.75805097680097,
+        89.36781389906389
+      ],
+      [
+        76.77404134730817,
+        85.45949148890325
+      ],
+      [
+        75.43678180018905,
+        84.32546913771712
+      ],
+      [
+        77.10178816094847,
+        84.95848100690657
+      ],
+      [
+        65.9025502402796,
+        76.65778220250697
+      ]
+    ],
+    "mondrian-CQR (oracle)": [
+      [
+        81.12065507498201,
+        88.09222961867192
+      ],
+      [
+        75.5665246867978,
+        84.18933919721735
+      ],
+      [
+        71.88860702469573,
+        81.7696055624483
+      ],
+      [
+        72.2467791432486,
+        81.22789702346
+      ],
+      [
+        75.43602135631954,
+        84.13531374970596
+      ]
+    ]
+  },
+  "paired_diff_vs_native_by_bin": {
+    "global-CQR": [
+      {
+        "diff_pts": -3.2558075827306596,
+        "ci95": [
+          -5.325717729563884,
+          -1.5900997150997154
+        ],
+        "n": 117,
+        "excludes_zero": true
+      },
+      {
+        "diff_pts": -1.7304998922645982,
+        "ci95": [
+          -3.7145146520146515,
+          -0.4766954858866625
+        ],
+        "n": 119,
+        "excludes_zero": true
+      },
+      {
+        "diff_pts": -1.9210460238686047,
+        "ci95": [
+          -3.9928632355547675,
+          -0.2825534680373396
+        ],
+        "n": 124,
+        "excludes_zero": true
+      },
+      {
+        "diff_pts": -1.0174621815843192,
+        "ci95": [
+          -2.1735627603948213,
+          0.08192824986718018
+        ],
+        "n": 131,
+        "excludes_zero": false
+      },
+      {
+        "diff_pts": 0.17306852169237477,
+        "ci95": [
+          -0.6242438753906644,
+          1.018783395503578
+        ],
+        "n": 109,
+        "excludes_zero": false
+      }
+    ],
+    "normalized-CQR": [
+      {
+        "diff_pts": -2.0367630944554023,
+        "ci95": [
+          -3.3519614288845054,
+          -1.003862590401052
+        ],
+        "n": 117,
+        "excludes_zero": true
+      },
+      {
+        "diff_pts": -0.9090174531350995,
+        "ci95": [
+          -1.6080518745959917,
+          -0.3123989980607625
+        ],
+        "n": 119,
+        "excludes_zero": true
+      },
+      {
+        "diff_pts": -1.5876092993028477,
+        "ci95": [
+          -2.641909082181259,
+          -0.6073681023277796
+        ],
+        "n": 124,
+        "excludes_zero": true
+      },
+      {
+        "diff_pts": -1.76054861169365,
+        "ci95": [
+          -2.8841129449430976,
+          -0.7369959874730886
+        ],
+        "n": 131,
+        "excludes_zero": true
+      },
+      {
+        "diff_pts": -1.1299862217293413,
+        "ci95": [
+          -2.3990626155190373,
+          0.08886039419296259
+        ],
+        "n": 109,
+        "excludes_zero": false
+      }
+    ],
+    "shift-keyed CQR (obs.)": [
+      {
+        "diff_pts": -4.029108356031433,
+        "ci95": [
+          -6.474598674117906,
+          -1.868811832754142
+        ],
+        "n": 117,
+        "excludes_zero": true
+      },
+      {
+        "diff_pts": -4.305953150490964,
+        "ci95": [
+          -6.613866700526364,
+          -2.470185189460402
+        ],
+        "n": 119,
+        "excludes_zero": true
+      },
+      {
+        "diff_pts": -1.260819153964315,
+        "ci95": [
+          -2.975821221788964,
+          0.4356186488242924
+        ],
+        "n": 124,
+        "excludes_zero": false
+      },
+      {
+        "diff_pts": -1.1176005927914328,
+        "ci95": [
+          -2.3514569876688194,
+          0.088141025641025
+        ],
+        "n": 131,
+        "excludes_zero": false
+      },
+      {
+        "diff_pts": 0.6937443290654305,
+        "ci95": [
+          -1.3400943475484752,
+          2.6310458463554784
+        ],
+        "n": 109,
+        "excludes_zero": false
+      }
+    ],
+    "weighted-CQR (obs., localized)": [
+      {
+        "diff_pts": -2.813977333208102,
+        "ci95": [
+          -4.985779444914059,
+          -1.0642669296515466
+        ],
+        "n": 117,
+        "excludes_zero": true
+      },
+      {
+        "diff_pts": -2.196455505279035,
+        "ci95": [
+          -4.231303098162342,
+          -0.9087721627112385
+        ],
+        "n": 119,
+        "excludes_zero": true
+      },
+      {
+        "diff_pts": -1.9114454094292805,
+        "ci95": [
+          -4.09708990606168,
+          -0.12416640818858608
+        ],
+        "n": 124,
+        "excludes_zero": true
+      },
+      {
+        "diff_pts": -0.7429116684841873,
+        "ci95": [
+          -2.0358243855381266,
+          0.4236309174286272
+        ],
+        "n": 131,
+        "excludes_zero": false
+      },
+      {
+        "diff_pts": 0.9922035151392952,
+        "ci95": [
+          -0.7108621500823337,
+          2.7388303592432015
+        ],
+        "n": 109,
+        "excludes_zero": false
+      }
+    ],
+    "persistence-keyed CQR (obs.)": [
+      {
+        "diff_pts": -2.1576891769199458,
+        "ci95": [
+          -4.963188965592812,
+          0.33950291161829543
+        ],
+        "n": 117,
+        "excludes_zero": false
+      },
+      {
+        "diff_pts": -2.799388986363776,
+        "ci95": [
+          -5.615068142641672,
+          -0.26498099239696055
+        ],
+        "n": 119,
+        "excludes_zero": true
+      },
+      {
+        "diff_pts": -2.8537826420890933,
+        "ci95": [
+          -5.415568134822168,
+          -0.7519542789200072
+        ],
+        "n": 124,
+        "excludes_zero": true
+      },
+      {
+        "diff_pts": -1.5857869865503456,
+        "ci95": [
+          -3.609989724016441,
+          0.11573151721052295
+        ],
+        "n": 131,
+        "excludes_zero": false
+      },
+      {
+        "diff_pts": -0.09556574923547378,
+        "ci95": [
+          -2.4744072823201257,
+          2.1483915549282515
+        ],
+        "n": 109,
+        "excludes_zero": false
+      }
+    ],
+    "mondrian-CQR (oracle)": [
+      {
+        "diff_pts": -3.1041607964684883,
+        "ci95": [
+          -5.179236717698256,
+          -1.4408499264268495
+        ],
+        "n": 117,
+        "excludes_zero": true
+      },
+      {
+        "diff_pts": -3.8301859205220543,
+        "ci95": [
+          -6.186729499492103,
+          -2.0972427432511473
+        ],
+        "n": 119,
+        "excludes_zero": true
+      },
+      {
+        "diff_pts": -5.931702705896254,
+        "ci95": [
+          -8.714417722734256,
+          -3.4703682574146306
+        ],
+        "n": 124,
+        "excludes_zero": true
+      },
+      {
+        "diff_pts": -5.979643765903307,
+        "ci95": [
+          -8.693731125744485,
+          -3.689252859100188
+        ],
+        "n": 131,
+        "excludes_zero": true
+      },
+      {
+        "diff_pts": 8.484558255200458,
+        "ci95": [
+          6.2750203733575285,
+          10.95433952515374
+        ],
+        "n": 109,
+        "excludes_zero": true
+      }
+    ]
+  },
+  "paired_diff_vs_native_high_bin_bonferroni": {
+    "global-CQR": {
+      "diff_pts": 0.17306852169237477,
+      "ci95": [
+        -1.1928572828802184,
+        1.5333962036944941
+      ],
+      "n": 109,
+      "n_boot": 200000,
+      "family_size": 30,
+      "percentiles": [
+        0.08333333333333334,
+        99.91666666666667
+      ],
+      "excludes_zero": false
+    },
+    "normalized-CQR": {
+      "diff_pts": -1.1299862217293413,
+      "ci95": [
+        -3.1723633304768626,
+        0.6483768525052929
+      ],
+      "n": 109,
+      "n_boot": 200000,
+      "family_size": 30,
+      "percentiles": [
+        0.08333333333333334,
+        99.91666666666667
+      ],
+      "excludes_zero": false
+    },
+    "shift-keyed CQR (obs.)": {
+      "diff_pts": 0.6937443290654305,
+      "ci95": [
+        -2.603661358391863,
+        3.8729691403143556
+      ],
+      "n": 109,
+      "n_boot": 200000,
+      "family_size": 30,
+      "percentiles": [
+        0.08333333333333334,
+        99.91666666666667
+      ],
+      "excludes_zero": false
+    },
+    "weighted-CQR (obs., localized)": {
+      "diff_pts": 0.9922035151392952,
+      "ci95": [
+        -1.9597638440815044,
+        3.804010750971898
+      ],
+      "n": 109,
+      "n_boot": 200000,
+      "family_size": 30,
+      "percentiles": [
+        0.08333333333333334,
+        99.91666666666667
+      ],
+      "excludes_zero": false
+    },
+    "persistence-keyed CQR (obs.)": {
+      "diff_pts": -0.09556574923547378,
+      "ci95": [
+        -3.988004223095966,
+        3.2670213801235506
+      ],
+      "n": 109,
+      "n_boot": 200000,
+      "family_size": 30,
+      "percentiles": [
+        0.08333333333333334,
+        99.91666666666667
+      ],
+      "excludes_zero": false
+    },
+    "mondrian-CQR (oracle)": {
+      "diff_pts": 8.484558255200458,
+      "ci95": [
+        5.089417861063503,
+        12.562732263277056
+      ],
+      "n": 109,
+      "n_boot": 200000,
+      "family_size": 30,
+      "percentiles": [
+        0.08333333333333334,
+        99.91666666666667
+      ],
+      "excludes_zero": true
+    }
+  },
+  "high_bin_paired_by_dataset": {
+    "m4_hourly": {
+      "n": 7,
+      "native_coverage_pct": 59.523809523809526,
+      "arms": {
+        "global-CQR": {
+          "diff_pts": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "ci_bonferroni": [
+            0.0,
+            0.0
+          ],
+          "excludes_zero": false,
+          "excludes_zero_adjusted": false
+        },
+        "normalized-CQR": {
+          "diff_pts": -3.5714285714285703,
+          "ci95": [
+            -5.952380952380949,
+            -1.4880952380952375
+          ],
+          "ci_bonferroni": [
+            -7.142857142857138,
+            -0.29761904761904817
+          ],
+          "excludes_zero": true,
+          "excludes_zero_adjusted": true
+        },
+        "shift-keyed CQR (obs.)": {
+          "diff_pts": -0.8928571428571447,
+          "ci95": [
+            -4.464285714285718,
+            1.785714285714284
+          ],
+          "ci_bonferroni": [
+            -6.845238095238101,
+            2.3809523809523787
+          ],
+          "excludes_zero": false,
+          "excludes_zero_adjusted": false
+        },
+        "weighted-CQR (obs., localized)": {
+          "diff_pts": -0.5952380952380949,
+          "ci95": [
+            -16.666666666666664,
+            13.98809523809524
+          ],
+          "ci_bonferroni": [
+            -25.04991319444444,
+            22.023809523809522
+          ],
+          "excludes_zero": false,
+          "excludes_zero_adjusted": false
+        },
+        "persistence-keyed CQR (obs.)": {
+          "diff_pts": 0.29761904761904656,
+          "ci95": [
+            0.0,
+            0.8928571428571397
+          ],
+          "ci_bonferroni": [
+            0.0,
+            1.1904761904761862
+          ],
+          "excludes_zero": false,
+          "excludes_zero_adjusted": false
+        },
+        "mondrian-CQR (oracle)": {
+          "diff_pts": 14.88095238095238,
+          "ci95": [
+            5.357142857142856,
+            25.297619047619044
+          ],
+          "ci_bonferroni": [
+            1.4880952380952375,
+            31.249999999999996
+          ],
+          "excludes_zero": true,
+          "excludes_zero_adjusted": true
+        }
+      }
+    },
+    "m4_daily": {
+      "n": 31,
+      "native_coverage_pct": 66.1290322580645,
+      "arms": {
+        "global-CQR": {
+          "diff_pts": -0.9216589861751153,
+          "ci95": [
+            -2.07373271889401,
+            0.0
+          ],
+          "ci_bonferroni": [
+            -2.995391705069125,
+            0.0
+          ],
+          "excludes_zero": false,
+          "excludes_zero_adjusted": false
+        },
+        "normalized-CQR": {
+          "diff_pts": -0.23041474654377886,
+          "ci95": [
+            -0.6912442396313366,
+            0.0
+          ],
+          "ci_bonferroni": [
+            -1.1520737327188943,
+            0.0
+          ],
+          "excludes_zero": false,
+          "excludes_zero_adjusted": false
+        },
+        "shift-keyed CQR (obs.)": {
+          "diff_pts": 2.764976958525347,
+          "ci95": [
+            -1.6129032258064502,
+            6.912442396313365
+          ],
+          "ci_bonferroni": [
+            -4.608294930875576,
+            9.25523233486882
+          ],
+          "excludes_zero": false,
+          "excludes_zero_adjusted": false
+        },
+        "weighted-CQR (obs., localized)": {
+          "diff_pts": 1.1520737327188943,
+          "ci95": [
+            -2.0737327188940085,
+            4.147465437788019
+          ],
+          "ci_bonferroni": [
+            -3.9170506912442393,
+            6.0294258832559136
+          ],
+          "excludes_zero": false,
+          "excludes_zero_adjusted": false
+        },
+        "persistence-keyed CQR (obs.)": {
+          "diff_pts": 9.454802532291655e-16,
+          "ci95": [
+            -4.147465437788019,
+            3.686635944700461
+          ],
+          "ci_bonferroni": [
+            -7.142857142857143,
+            5.069124423963134
+          ],
+          "excludes_zero": false,
+          "excludes_zero_adjusted": false
+        },
+        "mondrian-CQR (oracle)": {
+          "diff_pts": 12.442396313364055,
+          "ci95": [
+            7.6036866359447,
+            18.202764976958527
+          ],
+          "ci_bonferroni": [
+            5.299539170506914,
+            21.889400921658986
+          ],
+          "excludes_zero": true,
+          "excludes_zero_adjusted": true
+        }
+      }
+    },
+    "tourism_monthly": {
+      "n": 51,
+      "native_coverage_pct": 75.32679738562092,
+      "arms": {
+        "global-CQR": {
+          "diff_pts": 2.2875816993464047,
+          "ci95": [
+            1.225490196078431,
+            3.5130718954248357
+          ],
+          "ci_bonferroni": [
+            0.8032918028322436,
+            4.2483660130718945
+          ],
+          "excludes_zero": true,
+          "excludes_zero_adjusted": true
+        },
+        "normalized-CQR": {
+          "diff_pts": 2.287581699346405,
+          "ci95": [
+            1.4705882352941169,
+            3.2679738562091503
+          ],
+          "ci_bonferroni": [
+            1.0483898420479298,
+            3.921568627450981
+          ],
+          "excludes_zero": true,
+          "excludes_zero_adjusted": true
+        },
+        "shift-keyed CQR (obs.)": {
+          "diff_pts": 2.9411764705882355,
+          "ci95": [
+            0.7352941176470591,
+            5.31045751633987
+          ],
+          "ci_bonferroni": [
+            -0.2450980392156868,
+            6.862745098039215
+          ],
+          "excludes_zero": true,
+          "excludes_zero_adjusted": false
+        },
+        "weighted-CQR (obs., localized)": {
+          "diff_pts": 2.8594771241830066,
+          "ci95": [
+            1.0620915032679732,
+            4.901960784313726
+          ],
+          "ci_bonferroni": [
+            0.231396377995642,
+            6.127450980392157
+          ],
+          "excludes_zero": true,
+          "excludes_zero_adjusted": true
+        },
+        "persistence-keyed CQR (obs.)": {
+          "diff_pts": 3.676470588235294,
+          "ci95": [
+            1.6339869281045747,
+            6.045751633986929
+          ],
+          "ci_bonferroni": [
+            0.7352941176470591,
+            7.76143790849673
+          ],
+          "excludes_zero": true,
+          "excludes_zero_adjusted": true
+        },
+        "mondrian-CQR (oracle)": {
+          "diff_pts": 7.924836601307191,
+          "ci95": [
+            5.065359477124183,
+            11.27450980392157
+          ],
+          "ci_bonferroni": [
+            3.839869281045752,
+            13.330695125272111
+          ],
+          "excludes_zero": true,
+          "excludes_zero_adjusted": true
+        }
+      }
+    },
+    "m4_weekly": {
+      "n": 20,
+      "native_coverage_pct": 73.84615384615385,
+      "arms": {
+        "global-CQR": {
+          "diff_pts": -3.4615384615384612,
+          "ci95": [
+            -5.76923076923077,
+            -1.5384615384615374
+          ],
+          "ci_bonferroni": [
+            -7.307692307692308,
+            -0.38461538461538436
+          ],
+          "excludes_zero": true,
+          "excludes_zero_adjusted": true
+        },
+        "normalized-CQR": {
+          "diff_pts": -10.384615384615385,
+          "ci95": [
+            -13.846153846153848,
+            -6.9230769230769225
+          ],
+          "ci_bonferroni": [
+            -16.153846153846153,
+            -5.0
+          ],
+          "excludes_zero": true,
+          "excludes_zero_adjusted": true
+        },
+        "shift-keyed CQR (obs.)": {
+          "diff_pts": -7.692307692307692,
+          "ci95": [
+            -12.692307692307692,
+            -3.4615384615384626
+          ],
+          "ci_bonferroni": [
+            -15.769230769230768,
+            -1.923076923076923
+          ],
+          "excludes_zero": true,
+          "excludes_zero_adjusted": true
+        },
+        "weighted-CQR (obs., localized)": {
+          "diff_pts": -3.4615384615384612,
+          "ci95": [
+            -7.307692307692307,
+            -0.7692307692307687
+          ],
+          "ci_bonferroni": [
+            -9.999999999999996,
+            0.0
+          ],
+          "excludes_zero": true,
+          "excludes_zero_adjusted": false
+        },
+        "persistence-keyed CQR (obs.)": {
+          "diff_pts": -10.0,
+          "ci95": [
+            -18.076923076923077,
+            -3.4615384615384612
+          ],
+          "ci_bonferroni": [
+            -23.076923076923077,
+            -1.1538461538461537
+          ],
+          "excludes_zero": true,
+          "excludes_zero_adjusted": true
+        },
+        "mondrian-CQR (oracle)": {
+          "diff_pts": 1.5384615384615388,
+          "ci95": [
+            0.38461538461538436,
+            3.0769230769230775
+          ],
+          "ci_bonferroni": [
+            0.0,
+            3.8461538461538476
+          ],
+          "excludes_zero": true,
+          "excludes_zero_adjusted": false
+        }
+      }
+    }
+  },
+  "bonferroni_family_size_per_dataset": 24,
+  "bonferroni_family_size_static": 30,
+  "weighted_arm_kernel_ess_over_cal_series": {
+    "median": 105.32212910884792,
+    "min": 1.476369479132398,
+    "max": 122.81536173536773,
+    "n_cal_series_per_dataset": {
+      "m4_hourly": 150,
+      "m4_daily": 150,
+      "tourism_monthly": 150,
+      "m4_weekly": 150
+    }
+  },
+  "weighted_arm_bandwidth_sensitivity_coverage_pct": {
+    "0.25sigma": [
+      85.87395510472435,
+      81.76385938990981,
+      80.88886919532081,
+      81.8291600257249,
+      71.26999529522463
+    ],
+    "1sigma": [
+      84.60247017939326,
+      82.04897343552805,
+      81.21824412146992,
+      81.6152517965495,
+      71.45356554760224
+    ]
+  },
+  "overall_coverage_pct": {
+    "native": 81.98027319902319,
+    "global-CQR": 80.41445360195361,
+    "normalized-CQR": 80.48504273504274,
+    "shift-keyed CQR (obs.)": 79.96203449328449,
+    "weighted-CQR (obs., localized)": 80.61893315018315,
+    "persistence-keyed CQR (obs.)": 80.05093864468864,
+    "mondrian-CQR (oracle)": 79.62522893772893
+  },
+  "width_ratio_vs_native": {
+    "native": 1.0,
+    "global-CQR": 0.9932621419429779,
+    "normalized-CQR": 0.9686873555183411,
+    "shift-keyed CQR (obs.)": 0.9945904446143141,
+    "weighted-CQR (obs., localized)": 0.9832343612087737,
+    "persistence-keyed CQR (obs.)": 0.9949940247256397,
+    "mondrian-CQR (oracle)": 0.9711402830970164
+  },
+  "width_ratio_by_dataset": {
+    "native": {
+      "m4_hourly": 1.0,
+      "m4_daily": 1.0,
+      "tourism_monthly": 1.0,
+      "m4_weekly": 1.0
+    },
+    "global-CQR": {
+      "m4_hourly": 0.9999373759483169,
+      "m4_daily": 0.9944279971629117,
+      "tourism_monthly": 1.0031612215162669,
+      "m4_weekly": 0.9480080795492838
+    },
+    "normalized-CQR": {
+      "m4_hourly": 0.9542020374056105,
+      "m4_daily": 0.983173025256989,
+      "tourism_monthly": 1.0439418122097646,
+      "m4_weekly": 0.8032783741846836
+    },
+    "shift-keyed CQR (obs.)": {
+      "m4_hourly": 1.0016440355462128,
+      "m4_daily": 0.9940261505656597,
+      "tourism_monthly": 1.016849766232307,
+      "m4_weekly": 0.9325095153486734
+    },
+    "weighted-CQR (obs., localized)": {
+      "m4_hourly": 1.003537501323268,
+      "m4_daily": 1.0057292113458867,
+      "tourism_monthly": 1.0197080572831956,
+      "m4_weekly": 0.9491072925384444
+    },
+    "persistence-keyed CQR (obs.)": {
+      "m4_hourly": 0.9981332178954434,
+      "m4_daily": 0.988482021583006,
+      "tourism_monthly": 1.0053271816838638,
+      "m4_weekly": 0.9341714435951873
+    },
+    "mondrian-CQR (oracle)": {
+      "m4_hourly": 1.0049548397303383,
+      "m4_daily": 0.9807493090920346,
+      "tourism_monthly": 1.0047602431678706,
+      "m4_weekly": 0.9380033623956826
+    }
+  },
+  "width_ratio_by_bin": {
+    "native": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "global-CQR": [
+      0.9582599997520447,
+      0.961951732635498,
+      0.9957276582717896,
+      0.9985253810882568,
+      0.9998934864997864
+    ],
+    "normalized-CQR": [
+      0.9542019367218018,
+      0.9542019963264465,
+      0.9831729531288147,
+      0.9831730127334595,
+      0.9831734299659729
+    ],
+    "shift-keyed CQR (obs.)": [
+      0.9613382855048923,
+      0.937364808521432,
+      0.9972562087093196,
+      1.0000078224584854,
+      1.0042729236366843
+    ],
+    "weighted-CQR (obs., localized)": [
+      0.9307520824672363,
+      0.9390600746040156,
+      0.9835957612983388,
+      0.9941206223500857,
+      1.0021260627624953
+    ],
+    "persistence-keyed CQR (obs.)": [
+      0.9895806815904767,
+      0.9824815764816516,
+      0.9877850005667004,
+      1.0001809278534548,
+      1.0045675678890462
+    ],
+    "mondrian-CQR (oracle)": [
+      0.9512935262516974,
+      0.8951297125682016,
+      0.9631351307620932,
+      0.9657457032273278,
+      1.0793652140705223
+    ]
+  },
+  "width_ratio_definition": "MEDIAN over test series of (that series' mean interval width / its own native mean width). Reported per dataset as well, because dataset widths differ by orders of magnitude, which makes both a pooled ratio of raw widths and an arithmetic mean of per-dataset ratios misleading.",
+  "observable_bin_edges_fit_on": "calibration halves only",
+  "note": "Deterministic: Chronos-Bolt quantile head, even/odd cal/test split, no RNG. Paper Table 1 quotes bin 1 as 'low' and bin 5 as 'high'. 'adaptive-CQR' here is the paper's 'shift-keyed CQR (obs.)'."
+}

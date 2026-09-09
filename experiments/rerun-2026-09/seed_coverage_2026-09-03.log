@@ -1,0 +1,15 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+device=mps  model=amazon/chronos-bolt-small  dataset=m4_hourly
+prediction_length(H)=48  freq=H
+Loading weights:   0%|          | 0/143 [00:00<?, ?it/s]Loading weights: 100%|██████████| 143/143 [00:00<00:00, 33703.39it/s]
+
+series used=200  forecast points=9600
+
+ nominal | empirical cov |     gap |       MPIW
+------------------------------------------------
+     80% |         82.1% |   +2.1 |   1629.832
+     60% |         63.2% |   +3.2 |    981.653
+     40% |         42.2% |   +2.2 |    587.718
+
+JSON -> /Users/aashanjaved/Desktop/Drive -D - Aashan/Research Assistant/papers/paper3-tsfm-uncertainty/experiments/rerun-2026-09/seed_coverage_results.json

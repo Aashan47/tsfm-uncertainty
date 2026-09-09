@@ -10,7 +10,7 @@ untrustworthy -- which is the whole premise of the paper and what conformal fixe
 
 100% laptop / MPS, public data, zero API cost.
 """
-import os, warnings
+import os, json, warnings
 os.environ.setdefault("PYTORCH_ENABLE_MPS_FALLBACK", "1")
 warnings.filterwarnings("ignore")
 
@@ -60,7 +60,7 @@ def main():
     # batched quantile prediction
     # predict_quantiles returns (quantiles[B,H,Q], mean[B,H])
     q_pred, _ = pipe.predict_quantiles(
-        context=contexts, prediction_length=H, quantile_levels=q_levels
+        inputs=contexts, prediction_length=H, quantile_levels=q_levels
     )
     q_pred = q_pred.cpu().numpy()  # [B, H, Q]
     qidx = {round(q, 4): j for j, q in enumerate(q_levels)}
@@ -77,10 +77,19 @@ def main():
     print(f"\nseries used={len(targets)}  forecast points={n_points}\n")
     print(f"{'nominal':>8} | {'empirical cov':>13} | {'gap':>7} | {'MPIW':>10}")
     print("-" * 48)
+    rows = []
     for lvl in sorted(LEVELS, reverse=True):
         cov = hits[lvl] / n_points
         mpiw = float(np.mean(widths[lvl]))
         print(f"{lvl*100:7.0f}% | {cov*100:12.1f}% | {(cov-lvl)*100:+6.1f} | {mpiw:10.3f}")
+        rows.append(dict(nominal=lvl, coverage=cov, gap=cov-lvl, mpiw=mpiw))
+    out = dict(script="seed_coverage.py", model=MODEL, dataset=DATASET, H=int(H),
+               n_series=len(targets), n_points=int(n_points), rows=rows,
+               note="Deterministic: Chronos-Bolt quantile head, no sampling.")
+    dst = os.path.join(os.path.dirname(os.path.abspath(__file__)), "seed_coverage_results.json")
+    with open(dst, "w") as fh:
+        json.dump(out, fh, indent=2)
+    print(f"\nJSON -> {dst}")
 
 
 if __name__ == "__main__":

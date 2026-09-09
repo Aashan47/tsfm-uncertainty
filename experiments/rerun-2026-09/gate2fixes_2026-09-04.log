@@ -1,0 +1,36 @@
+=== estimator ceiling ===
+Coverage of the empirical [q05, q95] of N draws,
+under PERFECT calibration. Nominal = 90%. 20000 replicates, seed 7.
+
+     N |  expected coverage | shortfall (pts)
+------------------------------------------------
+    20 |             81.00% |            9.00
+    50 |             86.39% |            3.60
+   100 |             88.16% |            1.84
+   200 |             89.17% |            0.83
+   300 |             89.56% |            0.44
+   500 |             89.85% |            0.15
+  1000 |             89.62% |            0.37
+
+JSON -> /Users/aashanjaved/Desktop/Drive -D - Aashan/Research Assistant/papers/paper3-tsfm-uncertainty/experiments/rerun-2026-09/shift_estimator_ceiling_results.json
+=== conformal_fix (figure retitle) ===
+JSON -> /Users/aashanjaved/Desktop/Drive -D - Aashan/Research Assistant/papers/paper3-tsfm-uncertainty/experiments/rerun-2026-09/conformal_fix_results.json
+
+figure -> /Users/aashanjaved/Desktop/Drive -D - Aashan/Research Assistant/papers/paper3-tsfm-uncertainty/experiments/rerun-2026-09/output/fig_conformal_fix.png
+=== online_multistep on the paper-defined score ===
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+device=mps model=amazon/chronos-bolt-small H=12 warm=40 eval=120 gamma=0.05 target=80%
+
+  exchange_rate: took 40
+  m4_hourly: took 60
+pooled origins: native=10800. Target 80%.
+
+       method | marg cov |  width |      low |      mid |     high |  extreme
+----------------------------------------------------------------------
+       native |    80.1% |  1.00x |    83.4% |    79.8% |    76.9% |    59.4%
+ static-split |    77.5% |  0.71x |    81.7% |    76.3% |    72.7% |    58.3%
+          ACI |    80.1% |  1.00x |    79.8% |    80.5% |    80.6% |    79.2%
+
+JSON -> /Users/aashanjaved/Desktop/Drive -D - Aashan/Research Assistant/papers/paper3-tsfm-uncertainty/experiments/rerun-2026-09/online_multistep_results.json
+
+figure -> /Users/aashanjaved/Desktop/Drive -D - Aashan/Research Assistant/papers/paper3-tsfm-uncertainty/experiments/rerun-2026-09/output/fig_online_multistep.png
