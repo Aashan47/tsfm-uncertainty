@@ -2,7 +2,7 @@
 
 *When Does a Frozen Time-Series Foundation Model's Uncertainty Fail, and What Actually Fixes It?*
 
-**Aashan Javed** · Independent Researcher · [ORCID 0009-0005-0820-6243](https://orcid.org/0009-0005-0820-6243)
+**Aashan Javed** · Researcher · [ORCID 0009-0005-0820-6243](https://orcid.org/0009-0005-0820-6243)
 Deposit: [10.5281/zenodo.21848966](https://doi.org/10.5281/zenodo.21848966)
 
 Open time-series foundation models (TSFMs) are deployed zero-shot with their native quantile
